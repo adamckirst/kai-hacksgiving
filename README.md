@@ -64,8 +64,10 @@ The sample scripts are in [`src/samples.ts`](src/samples.ts).
 ## Data and limits
 
 Everything committed here—including samples, fixtures and screenshots—is
-invented. A tester's recordings and email stay on the Sprite. KAI deletes
-uploaded audio after saving its transcription; transcripts and accepted
+invented. Private notebooks and email addresses are stored on the Sprite,
+not in this repository. AssemblyAI receives audio for transcription, Claude
+reads its words, and Resend handles email delivery through the connectors.
+KAI deletes uploaded audio after saving its transcription; transcripts and accepted
 knowledge remain in that tester's notebook. The demo terms schedule removal
 on **8 December**. Account deletion removes the notebook and waitlist entry;
 protected quota fingerprints remain until the demo ends to prevent repeat trials.
