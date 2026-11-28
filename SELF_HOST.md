@@ -2,6 +2,14 @@
 
 Paste this file into your coding agent. It installs the existing KAI code; it does not rebuild the app.
 
+## Your code, your choice of providers
+
+The supported starting point uses AssemblyAI for transcription and Claude for summaries, people and tasks. Your coding agent can be whichever assistant you prefer; it does not have to be Claude.
+
+Once that setup works, you can ask your coding agent to adapt your own copy of KAI to another model or provider. That is a separate customization of your instance, not a built-in provider switch or a tested KAI integration. The agent should explain the required code and connector changes, costs and tests before you approve them. Verify transcription, speaker labels, quoted suggestions and notebook access before using a custom integration with your recordings. Your provider credentials stay in your own connectors, never in Kopal's demo or the agent chat.
+
+Do not perform that customization as part of this installation unless I explicitly request it as a separate follow-up. The instructions below establish and verify the supported setup first.
+
 ## Goal
 
 Help me run a fresh, private, single-owner KAI on my own Fly.io Sprite. Use the public repository https://github.com/adamckirst/kai-hacksgiving and its personal-instance setup scripts. Guide me through one human action at a time, then deploy and verify the code. My existing demo notebook does not transfer.
