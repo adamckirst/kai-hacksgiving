@@ -229,3 +229,11 @@ The shortcut return has checking, empty-notebook and recoverable-error states.
 It opens a pending recording's type choice instead of presenting a fresh Files
 upload. The empty state points to this notebook's sharing setup; it never
 searches other notebooks. Returning from another app refreshes pending shares.
+
+Copal's approved Welcome headline keeps Manrope for “Record” and “Forget”,
+with a bold downward arrow and equal spacing. A diagonal violet brush stroke
+crosses out and fades “Forget”; Mogra writes “Act.” to its right. The sequence
+plays once, without delaying either action. Reduced motion shows the finished
+headline immediately. Welcome now says “Keep what matters and act on it.” and
+omits the “KAI, by Kopal” footer. The five Welcome gallery states share this
+implementation.

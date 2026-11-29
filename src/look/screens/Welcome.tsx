@@ -1,5 +1,5 @@
 import type { Access } from '../types'
-import { Button, CARD, Footer, Notice } from '../ui'
+import { Button, CARD, Notice } from '../ui'
 import { Icon } from '../icons'
 
 /**
@@ -11,12 +11,24 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
   return (
     <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col px-5 pt-6 pb-6">
       <span className="text-2xl font-extrabold tracking-tight text-violet-700">KAI</span>
-      <main className="flex flex-1 animate-kai-in flex-col justify-center py-8">
-        <h1 className="text-[40px]/[1.1] font-extrabold tracking-tight">
-          The recordings you never replayed, <span className="text-violet-700">put to work.</span>
+      <main className="flex flex-1 flex-col justify-center py-8">
+        <h1 className="welcome-headline text-[40px]/[1.1] font-extrabold tracking-tight" aria-label="Record. Forget, crossed out. Act.">
+          <span className="welcome-record" aria-hidden="true">Record</span>
+          <svg className="welcome-arrow" viewBox="0 0 30 35" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M15 3v27M6 21l9 9 9-9" />
+          </svg>
+          <span className="welcome-result" aria-hidden="true">
+            <span className="welcome-revision">
+              <span className="welcome-forget">Forget</span>
+              <svg className="welcome-strike text-violet-700" viewBox="0 0 180 32" preserveAspectRatio="none">
+                <path fill="currentColor" d="M9 16C34 14 52 16 77 14S129 10 165 7C171 6 176 8 177 12C178 16 175 19 169 20C137 22 109 26 80 26S32 27 10 28C4 28 1 25 2 21C2 18 5 16 9 16Z" />
+              </svg>
+            </span>
+            <span className="welcome-act text-violet-700">{'Act.'.split('').map((letter, index) => <span key={index}>{letter}</span>)}</span>
+          </span>
         </h1>
         <p className="mt-4 text-lg/8 font-medium text-zinc-600">
-          Share a recording. KAI brings the people, ideas and next steps together, so you can find what matters and pick up where you left off.
+          Keep what matters and act on it.
         </p>
 
         <ul className="mt-6 space-y-3">
@@ -60,7 +72,6 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
           </>}
         </div>
       </main>
-      <Footer />
     </div>
   )
 }
