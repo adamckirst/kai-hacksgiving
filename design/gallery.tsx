@@ -81,14 +81,14 @@ function DemoWaitlist({ saved: first = false }: { saved?: boolean }) {
 
 const loadDemoPeople = async () => data.people
 
-function LiveTodos({ view, readOnly = false, empty = false, editing = false, editError, done = false, error }: {
-  view?: 'mine' | 'waiting'; readOnly?: boolean; empty?: boolean; editing?: boolean; editError?: string; done?: boolean; error?: string
+function LiveTodos({ view, readOnly = false, empty = false, editing = false, deleting = false, actionError, done = false, error }: {
+  view?: 'mine' | 'waiting'; readOnly?: boolean; empty?: boolean; editing?: boolean; deleting?: boolean; actionError?: string; done?: boolean; error?: string
 }) {
   const [todos, setTodos] = useState(empty ? [] : data.todos.map(task => done && task.id === 't4' ? { ...task, status: 'done' as const } : task))
   const [message, setMessage] = useState('')
   return (
     <Todos todos={todos} readOnly={readOnly} today={today} view={view} error={error} message={message}
-      initialEditId={editing ? 't1' : undefined} initialEditError={editError} loadPeople={loadDemoPeople}
+      initialAction={editing || deleting ? { kind: deleting ? 'delete' : 'edit', id: 't1' } : undefined} initialActionError={actionError} loadPeople={loadDemoPeople}
       onTick={id => {
         setTodos(current => current.map(task => task.id === id ? { ...task, status: 'done' } : task))
         setMessage('Marked done.')
@@ -98,6 +98,10 @@ function LiveTodos({ view, readOnly = false, empty = false, editing = false, edi
         const owner_name = data.people.find(person => person.id === edits.owner_person_id)?.name ?? null
         setTodos(current => current.map(task => task.id === id ? { ...task, ...edits, group, owner_name } : task))
         setMessage('Changes saved.')
+      }}
+      onDelete={async id => {
+        setTodos(current => current.filter(task => task.id !== id))
+        setMessage('Task deleted.')
       }}
     />
   )
@@ -275,7 +279,9 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   todos: { title: 'To-dos · Mine', screen: () => <LiveTodos /> },
   'todos/waiting': { title: 'To-dos · Waiting on', screen: () => <LiveTodos view="waiting" /> },
   'todos/edit': { title: 'To-dos · editing', screen: () => <LiveTodos editing /> },
-  'todos/edit-failed': { title: 'To-dos · changes could not save', screen: () => <LiveTodos editing editError="Your changes could not be saved. Try again." /> },
+  'todos/edit-failed': { title: 'To-dos · changes could not save', screen: () => <LiveTodos editing actionError="Your changes could not be saved. Try again." /> },
+  'todos/delete': { title: 'To-dos · confirm deletion', screen: () => <LiveTodos deleting /> },
+  'todos/delete-failed': { title: 'To-dos · deletion failed', screen: () => <LiveTodos deleting actionError="The task couldn’t be deleted. Try again." /> },
   'todos/done': { title: 'To-dos · with completed tasks', screen: () => <LiveTodos done /> },
   'todos/empty': { title: 'To-dos · nothing open', screen: () => <LiveTodos empty /> },
   'todos/public': { title: 'To-dos · read-only', screen: () => <LiveTodos readOnly /> },
