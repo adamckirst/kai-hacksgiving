@@ -2,7 +2,6 @@ import {SettingsScreen} from './Settings';
 import {LoginScreen} from './Login';
 import {Terms} from './look/screens/Terms';
 import {SearchScreen} from './Search';
-import {TaskScreen} from './Task';
 import React,{useEffect,useState} from 'react';
 import { createRoot } from 'react-dom/client';
 import {flushSync} from 'react-dom';
@@ -58,7 +57,7 @@ function App() {
   if(route==='/operator')return <Operator secret={downloadSecret}/>;
   if(route==='/')return <Welcome access={access} failed={failed}/>;
   if(!access) {
-    const page=route==='/login'?'Sign in':route.startsWith('/upload') ? 'Add recordings':route.startsWith('/recordings/') ? 'Recording':route.startsWith('/people/') ? 'Person':route==='/people' ? 'People':route.startsWith('/todos/') ? 'Task':route==='/search' ? 'Search':route==='/todos' ? 'Tasks':route==='/library' ? 'Library':route==='/notifications' ? 'Notifications':route==='/settings' ? 'Settings':route==='/connect' ? 'Connections':'Home';
+    const page=route==='/login'?'Sign in':route.startsWith('/upload') ? 'Add recordings':route.startsWith('/recordings/') ? 'Recording':route.startsWith('/people/') ? 'Person':route==='/people' ? 'People':route==='/search' ? 'Search':route==='/todos' ? 'Tasks':route==='/library' ? 'Library':route==='/notifications' ? 'Notifications':route==='/settings' ? 'Settings':route==='/connect' ? 'Connections':'Home';
     return <Opening page={page} failed={failed} onRetry={()=>location.reload()}/>;
   }
   if(route==='/login' || (access.kind==='public' && (route==='/upload' || /^\/(?:recordings|upload)\/[a-f0-9-]{36}$/.test(route))))return <LoginScreen signedIn={access.kind==='judge'}/>;
@@ -71,7 +70,6 @@ function Notebook({access}:{access:Access}) {
   function screen() {
     if(route==='/settings')return <SettingsScreen/>;
     if(route==='/search')return <SearchScreen readOnly={readOnly}/>;
-    if(route.startsWith('/todos/'))return <TaskScreen readOnly={readOnly}/>;
     if(route==='/library')return <LibraryScreen readOnly={readOnly}/>;
     if(route==='/notifications')return <LibraryScreen readOnly={readOnly} notifications/>;
   if(route==='/try')return <Waitlist trial/>;

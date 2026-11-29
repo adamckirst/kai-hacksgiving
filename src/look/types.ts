@@ -17,21 +17,7 @@ export type Person = {
   suggestions: number
 }
 
-export type TodoGroup = 'Overdue' | 'Due soon' | 'Later' | 'No date'
-
-export type Todo = {
-  id: string
-  text: string
-  due_on: string | null
-  /** Empty means the to-do is yours; otherwise this person owes it to you. */
-  owner_person_id: string | null
-  person_id: string | null
-  person_name: string | null
-  owner_name: string | null
-  quote: string
-  conversation_id: string
-  group: TodoGroup
-}
+export type { Todo, TodoGroup } from '../todos'
 
 export type PersonPage = {
   id?: string

@@ -5,7 +5,7 @@ import {TrialPopup} from '../src/look/screens/TrialPopup'
 import {Login} from '../src/look/screens/Login'
 import {Terms,TermsDialog} from '../src/look/screens/Terms'
 import {Search} from '../src/look/screens/Search'
-import {Task, type TaskData} from '../src/look/screens/Task'
+import { taskListHref, todoGroup } from '../src/todos'
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../src/look/kai.css'
@@ -75,20 +75,25 @@ function DemoWaitlist({ saved: first = false }: { saved?: boolean }) {
   return <Waitlist postUrl={null} saved={saved} onSubmit={() => setSaved(true)} />
 }
 
-function LiveTodos({ view, readOnly = false, empty = false }: { view?: 'mine' | 'waiting'; readOnly?: boolean; empty?: boolean }) {
-  const [todos, setTodos] = useState(empty ? [] : data.todos)
+const loadDemoPeople = async () => data.people
+
+function LiveTodos({ view, readOnly = false, empty = false, editing = false, editError, done = false, error }: {
+  view?: 'mine' | 'waiting'; readOnly?: boolean; empty?: boolean; editing?: boolean; editError?: string; done?: boolean; error?: string
+}) {
+  const [todos, setTodos] = useState(empty ? [] : data.todos.map(task => done && task.id === 't4' ? { ...task, status: 'done' as const } : task))
   const [message, setMessage] = useState('')
   return (
-    <Todos
-      todos={todos}
-      readOnly={readOnly}
-      today={today}
-      view={view}
-      message={message}
-      onFiles={nothing}
-      onTick={(id) => {
-        setTodos((current) => current.filter((todo) => todo.id !== id))
+    <Todos todos={todos} readOnly={readOnly} today={today} view={view} error={error} message={message}
+      initialEditId={editing ? 't1' : undefined} initialEditError={editError} loadPeople={loadDemoPeople}
+      onTick={id => {
+        setTodos(current => current.map(task => task.id === id ? { ...task, status: 'done' } : task))
         setMessage('Marked done.')
+      }}
+      onSave={async (id, edits) => {
+        const group = todoGroup(edits.due_on, new Date(today))
+        const owner_name = data.people.find(person => person.id === edits.owner_person_id)?.name ?? null
+        setTodos(current => current.map(task => task.id === id ? { ...task, ...edits, group, owner_name } : task))
+        setMessage('Changes saved.')
       }}
     />
   )
@@ -106,18 +111,8 @@ const libraryItems=data.home.conversations.map((c,i)=>({...c,happened_on:today,s
 
 /** Every state, by its address. The first word is the screen. */
 const speakerPassages=[{speaker:'A',text:'I will send the notes tomorrow.',start:0,end:1000},{speaker:'B',text:'I will review them on Friday.',start:1000,end:2000}]
-const searchResults={library:[{id:'dana-call',title:'First call with Dana',detail:'Dana wants pricing for three clinics.',href:'/recordings/dana-call'}],people:[{id:'dana',title:'Dana Whitfield',detail:'Operations lead · Willow Dental',href:'/people/dana'}],tasks:[{id:'pricing',title:'Send Dana the pricing',detail:'Your to-do · Dana Whitfield',href:'/todos/pricing'}],more:{library:false,people:false,tasks:false}}
+const searchResults={library:[{id:'dana-call',title:'First call with Dana',detail:'Dana wants pricing for three clinics.',href:'/recordings/dana-call'}],people:[{id:'dana',title:'Dana Whitfield',detail:'Operations lead · Willow Dental',href:'/people/dana'}],tasks:[{id:'t1',title:'Send Dana the pricing',detail:'Your to-do · Dana Whitfield',href:taskListHref('t1')}],more:{library:false,people:false,tasks:false}}
 const searchProps={query:'Dana',results:searchResults,readOnly:false,onQuery:nothing,onSearch:nothing}
-const taskExample={id:'pricing',text:'Send Dana the pricing',status:'open' as const,due_on:today,owner_name:null,person_name:'Dana Whitfield',person_id:'dana',quote:'I promised to send Dana the pricing.',conversation_id:'dana-call'}
-const taskProps={task:taskExample,readOnly:false,onDone:nothing,onRetry:nothing,onEdit:nothing,onSave:nothing,onCancel:nothing,back:'/search',backLabel:'Back to Search'}
-
-function LiveTask({ editing: firstEditing = false, editError = '' }: { editing?: boolean; editError?: string }) {
-  const [task, setTask] = useState<TaskData>(taskExample)
-  const [editing, setEditing] = useState(firstEditing)
-  return <Task {...taskProps} task={task} editing={editing} editError={editError}
-    onEdit={() => setEditing(true)} onCancel={() => setEditing(false)}
-    onSave={(edits) => { setTask(current => ({ ...current, ...edits })); setEditing(false) }} />
-}
 const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'onboarding/assistant':{title:'First recording · assistant setup',screen:()=> <Connect assistantOnly canFinish onFinish={nothing} connection={data.connection} readOnly={false} onCopy={nothing}/>},
   'onboarding/processing-assistant':{title:'First recording · assistant while processing',screen:()=> <LiveRecording first={data.recordings.reading} assistant/>},
@@ -138,13 +133,6 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'search/error':{title:'Search · failed',screen:()=> <Search {...searchProps} results={null} error="Search could not finish. Try again."/>},
   'search/public':{title:'Search · public',screen:()=> <Search {...searchProps} readOnly/>},
   'search/more':{title:'Search · refine',screen:()=> <Search {...searchProps} results={{...searchResults,more:{library:true,people:false,tasks:false}}}/>},
-  task:{title:'Task · open',screen:()=> <LiveTask/>},
-  'task/edit':{title:'Task · editing',screen:()=> <LiveTask editing/>},
-  'task/edit-failed':{title:'Task · changes could not save',screen:()=> <LiveTask editing editError="Your changes could not be saved. Try again."/>},
-  'task/done':{title:'Task · done',screen:()=> <Task {...taskProps} task={{...taskExample,status:'done'}}/>},
-  'task/public':{title:'Task · public',screen:()=> <Task {...taskProps} readOnly/>},
-  'task/loading':{title:'Task · loading',screen:()=> <Task {...taskProps} task={null}/>},
-  'task/error':{title:'Task · failed',screen:()=> <Task {...taskProps} task={null} error="This task could not open. Go back and try again."/>},
   'recording/speakers':{title:'Recording · identify speakers',screen:()=> <Speakers people={data.people} utterances={speakerPassages} onSubmit={nothing}/>},
   'recording/speakers-loading':{title:'Recording · loading people',screen:()=> <Speakers people={null} utterances={speakerPassages} onSubmit={nothing}/>},
   'recording/people-context': {title:'Recording · who each suggestion updates',screen:()=> <LiveRecording first={{...data.recordings.ready,text:'I need to write a call checklist. Ellis will send Dana the clinic schedule. '+data.recordings.ready.text,suggestions:[
@@ -236,7 +224,7 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'people/loading': { title: 'People · loading', screen: () => <People people={null} readOnly={false} onFiles={nothing} /> },
   'people/failed': { title: 'People · could not load', screen: () => <People people={null} readOnly={false} error="People could not load. Reload this page to try again." onFiles={nothing} /> },
   'person/failed': { title: 'Person · could not load', screen: () => <Person person={null} readOnly={false} today={today} error="This person could not load. Go to People and try again." onFiles={nothing} /> },
-  'todos/failed': { title: 'To-dos · could not finish', screen: () => <Todos todos={data.todos} readOnly={false} today={today} error="This to-do could not be finished. Try ticking it again." onFiles={nothing} onTick={nothing} /> },
+  'todos/failed': { title: 'To-dos · could not finish', screen: () => <LiveTodos error="This to-do could not be finished. Try ticking it again." /> },
   'recording/edit-failed': { title: 'Recording · edit could not save', screen: () => <LiveRecording first={data.recordings.ready} editing="s3" error="Check the words and use a real date." /> },
   'connect/manual': {title:'Connect · build shortcut manually',screen:()=> <Connect connection={data.connection} readOnly={false} showManual onCopy={nothing}/>},
   'connect/address': {title:'Connect · show private address',screen:()=> <Connect connection={data.connection} readOnly={false} showAddress onCopy={nothing}/>},
@@ -265,6 +253,9 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'person/public': { title: 'Person · read-only', screen: () => <Person person={data.dana} readOnly today={today} onFiles={nothing} /> },
   todos: { title: 'To-dos · Mine', screen: () => <LiveTodos /> },
   'todos/waiting': { title: 'To-dos · Waiting on', screen: () => <LiveTodos view="waiting" /> },
+  'todos/edit': { title: 'To-dos · editing', screen: () => <LiveTodos editing /> },
+  'todos/edit-failed': { title: 'To-dos · changes could not save', screen: () => <LiveTodos editing editError="Your changes could not be saved. Try again." /> },
+  'todos/done': { title: 'To-dos · with completed tasks', screen: () => <LiveTodos done /> },
   'todos/empty': { title: 'To-dos · nothing open', screen: () => <LiveTodos empty /> },
   'todos/public': { title: 'To-dos · read-only', screen: () => <LiveTodos readOnly /> },
   connect: { title: 'Connect', screen: () => <LiveConnect /> },
@@ -292,11 +283,7 @@ function galleryHref(path: string, readOnly: boolean) {
   if (path === '/') return '#/welcome' + tail
   if (path.startsWith('/people/')) return '#/person' + tail
   if (path.startsWith('/recordings/')) return '#/recording' + tail
-  if (path.startsWith('/todos/')) {
-    if (readOnly) return '#/task/public'
-    return new URLSearchParams(path.split('?')[1]).has('edit') ? '#/task/edit' : '#/task'
-  }
-  if (path === '/todos?view=waiting') return '#/todos/waiting'
+  if (path.startsWith('/todos?task=')) return '#/todos' + tail
   return '#' + path + tail
 }
 
