@@ -9,10 +9,10 @@ import { Icon } from '../icons'
 export function Welcome({ access, failed }: { access: Access | null; failed?: boolean }) {
   const opening = !access && !failed
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col px-5 pt-6 pb-6">
-      <span className="text-2xl font-extrabold tracking-tight text-violet-700">KAI</span>
-      <main className="flex flex-1 flex-col justify-center py-8">
-        <h1 className="welcome-headline text-[40px]/[1.1] font-extrabold tracking-tight" aria-label="Record. Forget, crossed out. Act.">
+    <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col px-5 pt-4 pb-3">
+      <span className="text-xl font-extrabold tracking-tight text-violet-700">KAI</span>
+      <main className="flex flex-1 flex-col justify-center pt-5">
+        <h1 className="welcome-headline text-[36px]/[1.1] font-extrabold tracking-tight" aria-label="Record. Forget, crossed out. Act.">
           <span className="welcome-record" aria-hidden="true">Record</span>
           <svg className="welcome-arrow" viewBox="0 0 30 35" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 3v27M6 21l9 9 9-9" />
@@ -27,11 +27,11 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
             <span className="welcome-act text-violet-700">{'Act.'.split('').map((letter, index) => <span key={index}>{letter}</span>)}</span>
           </span>
         </h1>
-        <p className="mt-4 text-lg/8 font-medium text-zinc-600">
-          Keep what matters and act on it.
+        <p className="mt-5 text-base/6 font-medium text-zinc-600">
+          Share a recording. KAI brings the people, ideas and next steps together, so you can keep what matters and act on it.
         </p>
 
-        <ul className="mt-6 space-y-3">
+        <ul className="mt-7 space-y-2">
           {(
             [
               ['mic', 'Voice memos, WhatsApp notes and meetings'],
@@ -39,8 +39,8 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
               ['link', 'Connect your assistant to your knowledge'],
             ] as const
           ).map(([icon, text]) => (
-            <li key={text} className="flex items-center gap-3 text-base font-semibold text-zinc-800">
-              <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-violet-100 text-violet-700">
+            <li key={text} className="flex items-center gap-2 text-base font-medium text-zinc-800">
+              <span className="grid size-8 shrink-0 place-items-center rounded-2xl bg-violet-100 text-violet-700">
                 <Icon name={icon} />
               </span>
               {text}
@@ -55,17 +55,18 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
           </section>
         )}
 
-        <div className="mt-8 space-y-3">
+        <div className="mt-8 space-y-2">
           {failed && <Notice tone="error">This link could not be opened. Ask for a new link, or look around the demo.</Notice>}
           {opening ? (
             <Button variant="primary" wide disabled>
               Opening your notebook…
             </Button>
-          ) : (
+          ) : <>
+            <p className="text-center text-base font-medium text-zinc-600">This demo is for iPhone.</p>
             <Button variant="primary" wide href={access?.kind === 'judge' ? '/home' : '/try'}>
               Try it yourself
             </Button>
-          )}
+          </>}
           {!opening && access?.kind !== 'judge' && <>
             <p className="text-center text-base font-medium text-zinc-600">Try 30 minutes of your own recordings and join the waitlist.</p>
             <Button variant="quiet" wide href="/home">Look around</Button>

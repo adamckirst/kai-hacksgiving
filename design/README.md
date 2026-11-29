@@ -234,6 +234,21 @@ Copal's approved Welcome headline keeps Manrope for “Record” and “Forget�
 with a bold downward arrow and equal spacing. A diagonal violet brush stroke
 crosses out and fades “Forget”; Mogra writes “Act.” to its right. The sequence
 plays once, without delaying either action. Reduced motion shows the finished
-headline immediately. Welcome now says “Keep what matters and act on it.” and
-omits the “KAI, by Kopal” footer. The five Welcome gallery states share this
-implementation.
+headline immediately. Welcome says “Share a recording. KAI brings the people,
+ideas and next steps together, so you can keep what matters and act on it.”
+The five Welcome gallery states share this implementation.
+
+Welcome shows “This demo is for iPhone.” immediately above Try it yourself.
+The shared email entry form and public trial email card repeat it before the
+email field, including direct signup arrivals. Look around remains available
+on every device. Copal removed “KAI, by Kopal” from all app screens, including
+tab/pushed page footers, the browser title and the terms page/dialog bylines;
+the terms date stays.
+
+Welcome uses a 36 px Manrope heading, 55 px Mogra correction and 16 px body
+text. Separate 20/28/32 px gaps divide the explanation, features and actions.
+Smaller feature icons and trimmed outer padding fit the public first screen
+into the iPhone 14 Pro's 393 × 660 browser viewport, with both actions visible.
+Video and error states can scroll so their content remains readable.
+The [iPhone 14 Pro reference](shots/welcome-iphone-14-pro.png) is captured in
+WebKit at 393 × 660; Chromium passes at that size and 393 × 852 as well.

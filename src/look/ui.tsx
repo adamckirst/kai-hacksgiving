@@ -464,7 +464,6 @@ export function TabPage({
         </header>
         <div className="space-y-6">{children}</div>
       </main>
-      <Footer />
       {dock && <Dock>{dock}</Dock>}
     </div>
   )
@@ -494,7 +493,6 @@ export function PushedPage({
         {readOnly && <p className="px-1 text-base font-medium text-zinc-500">{READ_ONLY}</p>}
         {children}
       </main>
-      <Footer />
       {dock && <Dock>{dock}</Dock>}
     </div>
   )
@@ -507,10 +505,6 @@ export function Dock({ children }: { children: ReactNode }) {
       <div className="pointer-events-auto mx-auto flex max-w-[528px] justify-center *:w-full">{children}</div>
     </div>
   )
-}
-
-export function Footer() {
-  return <footer className="pt-10 pb-2 text-center text-base font-semibold text-zinc-500">KAI, by Kopal</footer>
 }
 
 /**
