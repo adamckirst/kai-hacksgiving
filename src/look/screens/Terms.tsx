@@ -5,14 +5,14 @@ import {SUPPORT_EMAIL} from '../../terms'
 export function Terms({fromHome=false}:{fromHome?:boolean}) {
  const back=fromHome?'/home':'/try',label=fromHome?'Back to Home':'Back to signup'
  return <PushedPage back={back} backLabel={label} dock={<Button variant="primary" href={back}>{label}</Button>}>
-  <header className="px-1"><h1 className="text-[32px]/10 font-extrabold">Demo terms and privacy</h1><p className="mt-2 text-base/7 text-zinc-600">KAI, by Kopal · 27 November 2026</p></header>
+  <header className="px-1"><h1 className="text-[32px]/10 font-extrabold">Demo terms and privacy</h1><p className="mt-2 text-base/7 text-zinc-600">27 November 2026</p></header>
   <TermsContent/>
  </PushedPage>
 }
 export function TermsDialog({open,onClose}:{open:boolean;onClose:()=>void}) {
  return <Dialog open={open} onClose={onClose} className="!rounded-t-3xl sm:!rounded-3xl">
   <DialogTitle tabIndex={-1} data-autofocus className="!text-2xl !font-extrabold focus:outline-none">Demo terms and privacy</DialogTitle>
-  <p className="my-4 text-base/7 text-zinc-600">KAI, by Kopal · 27 November 2026</p>
+  <p className="my-4 text-base/7 text-zinc-600">27 November 2026</p>
   <TermsContent/>
   <div className="mt-4"><Button variant="primary" wide onClick={onClose}>Back to signup</Button></div>
  </Dialog>

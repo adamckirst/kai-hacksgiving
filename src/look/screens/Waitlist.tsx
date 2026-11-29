@@ -34,6 +34,7 @@ export function Waitlist({
       <p className="mt-1 text-base font-medium text-zinc-600">
         {offersTrial ? 'Enter your email to try KAI with 30 minutes of recording time. Or choose “Keep me posted” for one email if it becomes a product.' : 'Leave your email and I’ll write once if it becomes a product. Only for that one note; ask me and I delete it.'}
       </p>
+      {offersTrial && <p className="mt-3 text-base font-medium text-zinc-600">This demo is for iPhone.</p>}
       {saved ? (
         <div className="mt-4">
           <Notice tone="good">You’re on the list. Thank you.</Notice>

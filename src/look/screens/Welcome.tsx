@@ -28,7 +28,7 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
           </span>
         </h1>
         <p className="mt-4 text-lg/8 font-medium text-zinc-600">
-          Keep what matters and act on it.
+          Share a recording. KAI brings the people, ideas and next steps together, so you can keep what matters and act on it.
         </p>
 
         <ul className="mt-6 space-y-3">
@@ -61,11 +61,12 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
             <Button variant="primary" wide disabled>
               Opening your notebook…
             </Button>
-          ) : (
+          ) : <>
+            <p className="text-center text-base font-medium text-zinc-600">This demo is for iPhone.</p>
             <Button variant="primary" wide href={access?.kind === 'judge' ? '/home' : '/try'}>
               Try it yourself
             </Button>
-          )}
+          </>}
           {!opening && access?.kind !== 'judge' && <>
             <p className="text-center text-base font-medium text-zinc-600">Try 30 minutes of your own recordings and join the waitlist.</p>
             <Button variant="quiet" wide href="/home">Look around</Button>
