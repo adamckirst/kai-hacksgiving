@@ -8,7 +8,7 @@ import {TERMS_VERSION} from '../../src/terms';
 for(const path of ['/upload','/upload/new?onboarding=1','/upload/new']) {
  test(`a shared recording arriving after ${path} opens reaches type choice without processing`,async({page,context,kai})=>{
   const owner=createJudge(kai.db,false);
-  await context.addCookies([{name:'kai_session',value:owner.cookie,url:'http://127.0.0.1:18520'}]);
+  await context.addCookies([{name:'kai_session',value:owner.cookie,url:kai.url}]);
   const {uploadPath}=await(await page.request.get('/api/connect')).json();
   let documents=0,accesses=0;page.on('request',request=>{if(request.resourceType()==='document')documents++;if(new URL(request.url()).pathname==='/api/access')accesses++;});
   await page.goto(path);
@@ -29,7 +29,7 @@ for(const path of ['/upload','/upload/new?onboarding=1','/upload/new']) {
 test('a return with no attachment explains notebook setup and cannot open another notebook’s upload',async({page,context,kai})=>{
  const other=createJudge(kai.db,false),owner=createJudge(kai.db,false);
  kai.db.prepare("INSERT INTO conversations(id,workspace_id,title,summary,source,text,happened_on,status,awaiting_person) VALUES ('other-shared',?,'Invented other recording','','shared','','2026-11-28','waiting',1)").run(other.id);
- await context.addCookies([{name:'kai_session',value:owner.cookie,url:'http://127.0.0.1:18520'}]);
+ await context.addCookies([{name:'kai_session',value:owner.cookie,url:kai.url}]);
  await page.goto('/upload');await expect(page.getByRole('heading',{name:'No recording waiting here'})).toBeVisible();
  await expect(page.getByRole('link',{name:'Check sharing setup'})).toHaveAttribute('href','/connect?next=voice-memos');
  await expect(page.getByRole('heading',{name:'Choose a recording from Files'})).toHaveCount(0);
@@ -51,7 +51,7 @@ test('shared-return sign-in preserves the destination and opens only the verifie
 });
 
 test('checking failure recovers and a shared arrival cannot replace a file already chosen locally',async({page,context,kai})=>{
- const owner=createJudge(kai.db,false);await context.addCookies([{name:'kai_session',value:owner.cookie,url:'http://127.0.0.1:18520'}]);
+ const owner=createJudge(kai.db,false);await context.addCookies([{name:'kai_session',value:owner.cookie,url:kai.url}]);
  const fail=async(route:import('@playwright/test').Route)=>route.fulfill({status:503,json:{error:'Invented outage'}});
  await page.route('**/api/uploads',fail);await page.goto('/upload');await expect(page.getByRole('alert')).toContainText('KAI could not check');await assertPhone(page);
  await page.unroute('**/api/uploads',fail);await page.getByRole('button',{name:'Check again'}).click();await expect(page.getByRole('heading',{name:'No recording waiting here'})).toBeVisible();

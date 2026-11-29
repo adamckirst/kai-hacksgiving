@@ -63,7 +63,7 @@ test('a slow recording fetch never overlaps and finished recordings refresh imme
 });
 
 test('the notification badge loads only a count until its list is opened',async({page,context,kai})=>{
- const owner=createJudge(kai.db);await context.addCookies([{name:'kai_session',value:owner.cookie,url:'http://127.0.0.1:18520'}]);
+ const owner=createJudge(kai.db);await context.addCookies([{name:'kai_session',value:owner.cookie,url:kai.url}]);
  const requests:string[]=[];page.on('request',request=>requests.push(new URL(request.url()).pathname));
  await page.goto('/people');await expect(page.getByRole('link',{name:/^Notifications, \d+ unread$/})).toBeVisible();
  expect(requests).toContain('/api/notifications/count');expect(requests).not.toContain('/api/notifications');
