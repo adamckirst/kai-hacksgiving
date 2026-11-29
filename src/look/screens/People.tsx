@@ -1,6 +1,6 @@
 import { Icon } from '../icons'
 import type { Person as PersonRow, PersonPage } from '../types'
-import { AddRecordings, Avatar, Button, Card, CountBadge, DueChip, FOCUS, Notice, PushedPage, Quote, Rows, SectionLabel, shortDay, TabPage, TaskLink, Tick, useHref, WhatIsKai } from '../ui'
+import { AddRecordings, Avatar, Button, Card, CountBadge, DueChip, FOCUS, Notice, PushedPage, Quote, Rows, SectionLabel, shortDay, TabPage, Tick, useHref, WhatIsKai } from '../ui'
 
 const needsYou = (person: PersonRow) => person.overdue > 0 || person.soon > 0 || person.suggestions > 0
 const urgency = (person: PersonRow) => (person.overdue > 0 ? 0 : person.soon > 0 ? 1 : 2)
@@ -124,15 +124,15 @@ export function Person({
     <AddRecordings onFiles={onFiles} busy={adding} personId={person?.id} />
   )
 
-  const todoRows = (todos: PersonPage['todos'], who: string, personId?: string) => (
+  const todoRows = (todos: PersonPage['todos'], who: string) => (
     <div>
       <SectionLabel count={todos.length}>{who}</SectionLabel>
       <Rows>
         {todos.map((todo) => (
           <li key={todo.id} className="flex gap-1 py-3 pr-4 pl-2">
             <Tick label={`Mark ${todo.text} done`} busy={pendingTodo?.includes(todo.id)} onTick={readOnly || !onTick ? undefined : () => onTick(todo.id)} />
-            <div className="min-w-0 flex-1">
-              <TaskLink id={todo.id} text={todo.text} from={personId ? '/people/' + encodeURIComponent(personId) : undefined} />
+            <div className="min-w-0 flex-1 pt-2">
+              <p className="wrap-anywhere text-lg/6 font-bold text-zinc-900">{todo.text}</p>
               <p className="mt-1.5">
                 <DueChip day={todo.due_on} today={today} />
               </p>
@@ -162,8 +162,8 @@ export function Person({
             </div>
           </Card>
 
-          {mine.length > 0 && todoRows(mine, 'You owe ' + first, person.id)}
-          {theirs.length > 0 && todoRows(theirs, first + ' owes you', person.id)}
+          {mine.length > 0 && todoRows(mine, 'You owe ' + first)}
+          {theirs.length > 0 && todoRows(theirs, first + ' owes you')}
           {person.todos.length === 0 && <Card className="p-5 text-base font-medium text-zinc-600">Nothing is open between you and {first}.</Card>}
 
           <div>

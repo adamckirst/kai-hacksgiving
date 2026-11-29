@@ -242,7 +242,8 @@ Welcome shows “This demo is for iPhone.” immediately above Try it yourself.
 The shared email entry form and public trial email card repeat it before the
 email field, including direct signup arrivals. Look around remains available
 on every device. Copal removed “KAI, by Kopal” from all app screens, including
-tab/pushed page footers and the terms page/dialog bylines; the terms date stays.
+tab/pushed page footers, the browser title and the terms page/dialog bylines;
+the terms date stays.
 
 Welcome uses a 36 px Manrope heading, 55 px Mogra correction and 16 px body
 text. Separate 20/28/32 px gaps divide the explanation, features and actions.
