@@ -22,8 +22,8 @@ test('personal setup requires its private capability and email, claims only one 
  try{
   assert.equal((await get('access')).status,200);assert.equal((await(await get('access')).json()).personal,true);
   for(const route of ['home','people','todos','connect','library'])assert.equal((await get(route)).status,401);
-  for(const route of ['trial/code','waitlist','access/start'])assert.equal((await post(route,{})).status,404);
-  const owner=email(),other=email();const request={email:owner,termsVersion:TERMS_VERSION};
+  for(const route of ['trial/code','entry/code','entry/verify','entry/agree','waitlist','access/start'])assert.equal((await post(route,{})).status,404);
+  let owner=email(),other=email();const request={email:owner,termsVersion:TERMS_VERSION};
   assert.equal((await post('setup/code',request)).status,403);assert.equal((await post('setup/start',{setup:'wrong'})).status,403);
   const opened=await post('setup/start',{setup:capability});assert.equal(opened.status,200);const setup=cookie(opened,'kai_setup');assert.ok(setup);assert.equal((await(await get('setup/session',setup)).json()).ready,true);
   const challenge=await post('setup/code',request,setup);assert.equal(challenge.status,200);assert.ok(codes.has(owner));const proof=cookie(challenge,'kai_login');
@@ -31,9 +31,11 @@ test('personal setup requires its private capability and email, claims only one 
   assert.equal((await post('setup/verify',{...request,code:codes.get(owner)},proof)).status,403);
   assert.equal((await post('login/verify',{...request,code:codes.get(owner)},proof)).status,409);
   const wrong=String((Number(codes.get(owner))+1)%1000000).padStart(6,'0');assert.equal((await post('setup/verify',{...request,code:wrong},setup+'; '+proof)).status,409);assert.equal(personalInstance(db)?.verified_at,null);
-  const results=await Promise.all([post('setup/verify',{...request,code:codes.get(owner)},setup+'; '+proof),post('setup/verify',{...request,email:other,code:codes.get(other)},setup+'; '+otherProof)]);assert.deepEqual(results.map(r=>r.status),[200,403]);
-  const session=cookie(results[0],'kai_session'),state=personalInstance(db)!;assert.equal(state.email,owner);assert.equal(state.setup_hash,null);
+  const results=await Promise.all([post('setup/verify',{...request,code:codes.get(owner)},setup+'; '+proof),post('setup/verify',{...request,email:other,code:codes.get(other)},setup+'; '+otherProof)]);assert.deepEqual(results.map(r=>r.status).sort(),[200,403]);
+  if(results[0].status!==200){[owner,other]=[other,owner];request.email=owner;}
+  const session=cookie(results.find(r=>r.status===200)!,'kai_session'),state=personalInstance(db)!;assert.equal(state.email,owner);assert.equal(state.setup_hash,null);
   const home=await(await get('home',session)).json();assert.equal(home.peopleCount,0);assert.equal(home.trialSeconds,null);assert.equal(home.trialVerified,true);
+  assert.deepEqual(await(await get('account',session)).json(),{signedIn:true,email:owner});
   assert.equal((db.prepare('SELECT count(*) n FROM waitlist').get() as {n:number}).n,0);assert.equal((db.prepare('SELECT count(*) n FROM people').get() as {n:number}).n,0);
   for(const route of ['home','people','todos','connect','library','access','login/session'])assert.ok(!(await(await get(route,session)).text()).includes(owner));
   assert.equal((await post('setup/start',{setup:capability})).status,403);assert.equal((await post('setup/code',request,setup)).status,403);

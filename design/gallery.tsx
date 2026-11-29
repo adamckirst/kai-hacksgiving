@@ -1,15 +1,21 @@
 import {SelfHost} from '../src/look/screens/SelfHost'
 import {PersonalWelcome,PersonalTerms} from '../src/look/screens/Personal'
+import {PersonalLogin} from '../src/look/screens/PersonalLogin'
 import {InstanceProvider} from '../src/look/ui'
+import {AssistantOffer} from '../src/look/screens/AssistantOffer'
+import {ShareFirstRecording} from '../src/look/screens/ShareFirstRecording'
+import {Settings} from '../src/look/screens/Settings'
+import {TrialPopup} from '../src/look/screens/TrialPopup'
 import {Login} from '../src/look/screens/Login'
-import {Terms} from '../src/look/screens/Terms'
+import {Terms,TermsDialog} from '../src/look/screens/Terms'
 import {Search} from '../src/look/screens/Search'
-import {Task} from '../src/look/screens/Task'
+import {Task, type TaskData} from '../src/look/screens/Task'
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../src/look/kai.css'
 import * as data from './fixtures'
 import { Opening } from '../src/look/screens/Opening'
+import {SharedUploadReturn} from '../src/look/screens/SharedUploadReturn'
 import {Library,Notifications} from '../src/look/screens/Library'
 import {Speakers} from '../src/look/screens/Speakers'
 import { Upload } from '../src/look/screens/Upload'
@@ -34,7 +40,7 @@ const today = data.TODAY
 const nothing = () => {}
 
 /** A recording you can really decide, so the buttons can be tried. */
-function LiveRecording({ first, readOnly = false, editing: firstEditing = null, error, confirmation }: { first: RecordingData; readOnly?: boolean; editing?: string | null; error?: string; confirmation?: string }) {
+function LiveRecording({ first, readOnly = false, editing: firstEditing = null, error, confirmation, assistant=false }: { assistant?:boolean; first: RecordingData; readOnly?: boolean; editing?: string | null; error?: string; confirmation?: string }) {
   const [recording, setRecording] = useState(first)
   const [editing, setEditing] = useState<string | null>(firstEditing)
   const decide = (id: string, decision: 'accept' | 'reject', edits?: Payload) =>
@@ -47,6 +53,7 @@ function LiveRecording({ first, readOnly = false, editing: firstEditing = null, 
   const left = recording.suggestions.some((s) => s.status === 'proposed')
   return (
     <Recording
+      assistantOffer={assistant?<AssistantOffer id="dana-call" onLater={nothing}/>:undefined}
       confirmation={confirmation}
       recording={recording}
       readOnly={readOnly}
@@ -93,7 +100,8 @@ function LiveTodos({ view, readOnly = false, empty = false }: { view?: 'mine' | 
 
 function LiveConnect() {
   const [copied, setCopied] = useState<'upload' | 'home' | 'assistant' | null>(null)
-  return <Connect connection={data.connection} accountRecoverable readOnly={false} due="overdue" copied={copied} onCopy={(which) => setCopied(which)} onSetupDone={nothing} />
+  const [shortcutReady,setReady]=useState(false)
+  return <Connect connection={{...data.connection,shortcutReady}} readOnly={false} due="overdue" copied={copied} onCopy={(which) => setCopied(which)} onSetupDone={setReady} />
 }
 
 const homeProps = { home: data.home, samples: data.samples, today, due: 'overdue' as const, onFiles: nothing, onRead: nothing, onSample: nothing }
@@ -105,8 +113,28 @@ const speakerPassages=[{speaker:'A',text:'I will send the notes tomorrow.',start
 const searchResults={library:[{id:'dana-call',title:'First call with Dana',detail:'Dana wants pricing for three clinics.',href:'/recordings/dana-call'}],people:[{id:'dana',title:'Dana Whitfield',detail:'Operations lead · Willow Dental',href:'/people/dana'}],tasks:[{id:'pricing',title:'Send Dana the pricing',detail:'Your to-do · Dana Whitfield',href:'/todos/pricing'}],more:{library:false,people:false,tasks:false}}
 const searchProps={query:'Dana',results:searchResults,readOnly:false,onQuery:nothing,onSearch:nothing}
 const taskExample={id:'pricing',text:'Send Dana the pricing',status:'open' as const,due_on:today,owner_name:null,person_name:'Dana Whitfield',person_id:'dana',quote:'I promised to send Dana the pricing.',conversation_id:'dana-call'}
-const taskProps={task:taskExample,readOnly:false,onDone:nothing,onRetry:nothing,back:'/search'}
+const taskProps={task:taskExample,readOnly:false,onDone:nothing,onRetry:nothing,onEdit:nothing,onSave:nothing,onCancel:nothing,back:'/search',backLabel:'Back to Search'}
+
+function LiveTask({ editing: firstEditing = false, editError = '' }: { editing?: boolean; editError?: string }) {
+  const [task, setTask] = useState<TaskData>(taskExample)
+  const [editing, setEditing] = useState(firstEditing)
+  return <Task {...taskProps} task={task} editing={editing} editError={editError}
+    onEdit={() => setEditing(true)} onCancel={() => setEditing(false)}
+    onSave={(edits) => { setTask(current => ({ ...current, ...edits })); setEditing(false) }} />
+}
 const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
+  'onboarding/assistant':{title:'First recording · assistant setup',screen:()=> <Connect assistantOnly canFinish onFinish={nothing} connection={data.connection} readOnly={false} onCopy={nothing}/>},
+  'onboarding/processing-assistant':{title:'First recording · assistant while processing',screen:()=> <LiveRecording first={data.recordings.reading} assistant/>},
+  'onboarding/example-ready':{title:'First recording · invented example',screen:()=> <LiveRecording first={{...data.recordings.ready,source:'sample'}} assistant/>},
+  'onboarding/home':{title:'First recording · welcome',screen:()=> <Home {...homeProps} home={{...data.home,todos:[],conversations:[],peopleCount:0,trialSeconds:1800,trialVerified:true,hasReadyRecording:false}} readOnly={false} onShortcutReady={nothing}/>},
+  'onboarding/share-next':{title:'First recording · setup confirmed',screen:()=> <Home {...homeProps} home={{...data.home,todos:[],conversations:[],peopleCount:0,trialSeconds:1800,trialVerified:true,hasReadyRecording:false,shortcutReady:true}} readOnly={false}/>},
+  'onboarding/waiting':{title:'First recording · identify speakers',screen:()=> <Home {...homeProps} home={{...data.home,todos:[],conversations:[],trialSeconds:1750,trialVerified:true,hasReadyRecording:false,shortcutReady:true}} queue={[{id:'first-audio',title:'New recording',status:'waiting',awaiting_speakers:1,error:null}]} readOnly={false}/>},
+  'onboarding/setup':{title:'First recording · shortcut setup',screen:()=> <Connect onboarding connection={data.connection} readOnly={false} back="/home" onCopy={nothing} onSetupDone={nothing}/>},
+  'onboarding/setup-copied':{title:'First recording · add shortcut',screen:()=> <Connect onboarding copied="upload" connection={data.connection} readOnly={false} back="/home" onCopy={nothing} onSetupDone={nothing}/>},
+  'onboarding/setup-ready':{title:'First recording · ready to share',screen:()=> <Connect onboarding connection={{...data.connection,shortcutReady:true}} readOnly={false} back="/home" onCopy={nothing} onSetupDone={nothing}/>},
+  'onboarding/share':{title:'First recording · choose an app',screen:()=> <ShareFirstRecording shortcutReady/>},
+  'onboarding/whatsapp':{title:'First recording · WhatsApp',screen:()=> <ShareFirstRecording shortcutReady initialSource="whatsapp"/>},
+  'onboarding/guide':{title:'First recording · sharing steps',screen:()=> <ShareFirstRecording shortcutReady initialGuide/>},
   search:{title:'Search · start',screen:()=> <Search {...searchProps} query="" results={null}/>},
   'search/results':{title:'Search · matches',screen:()=> <Search {...searchProps}/>},
   'search/empty':{title:'Search · no matches',screen:()=> <Search {...searchProps} results={{library:[],people:[],tasks:[],more:{library:false,people:false,tasks:false}}}/>},
@@ -114,7 +142,9 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'search/error':{title:'Search · failed',screen:()=> <Search {...searchProps} results={null} error="Search could not finish. Try again."/>},
   'search/public':{title:'Search · public',screen:()=> <Search {...searchProps} readOnly/>},
   'search/more':{title:'Search · refine',screen:()=> <Search {...searchProps} results={{...searchResults,more:{library:true,people:false,tasks:false}}}/>},
-  task:{title:'Task · open',screen:()=> <Task {...taskProps}/>},
+  task:{title:'Task · open',screen:()=> <LiveTask/>},
+  'task/edit':{title:'Task · editing',screen:()=> <LiveTask editing/>},
+  'task/edit-failed':{title:'Task · changes could not save',screen:()=> <LiveTask editing editError="Your changes could not be saved. Try again."/>},
   'task/done':{title:'Task · done',screen:()=> <Task {...taskProps} task={{...taskExample,status:'done'}}/>},
   'task/public':{title:'Task · public',screen:()=> <Task {...taskProps} readOnly/>},
   'task/loading':{title:'Task · loading',screen:()=> <Task {...taskProps} task={null}/>},
@@ -129,9 +159,9 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'recording/speakers-ready':{title:'Recording · speakers selected',screen:()=> <Speakers people={data.people} utterances={speakerPassages} initialChoices={{A:{kind:'owner'},B:{kind:'person',person_id:data.people[0].id}}} onSubmit={nothing}/>},
   'recording/speakers-new':{title:'Recording · new speaker',screen:()=> <Speakers people={data.people} utterances={speakerPassages} initialChoices={{A:{kind:'owner'},B:{kind:'new',person:{id:'invented',name:'Avery Fern',company:'',role:''}}}} onSubmit={nothing}/>},
   'recording/speakers-error':{title:'Recording · speakers not saved',screen:()=> <Speakers people={data.people} utterances={speakerPassages} error="The speakers could not be saved. Try again." onSubmit={nothing}/>},
-  'upload/memo':{title:'Upload · memo from me',screen:()=> <Upload people={data.people} initialType="memo" readOnly={false} onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
-  'upload/voice':{title:'Upload · voice note',screen:()=> <Upload people={data.people} initialType="voice" readOnly={false} onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
-  'upload/multiple':{title:'Upload · multiple speakers',screen:()=> <Upload people={data.people} initialType="multiple" readOnly={false} onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
+  'upload/memo':{title:'Upload · memo from me',screen:()=> <Upload people={data.people} initialFile={new File(["Invented audio"],"Project update.m4a")} initialType="memo" readOnly={false} onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
+  'upload/voice':{title:'Upload · voice note',screen:()=> <Upload people={data.people} initialFile={new File(["Invented audio"],"Project update.m4a")} initialType="voice" readOnly={false} onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
+  'upload/multiple':{title:'Upload · multiple speakers',screen:()=> <Upload people={data.people} initialFile={new File(["Invented audio"],"Project update.m4a")} initialType="multiple" readOnly={false} onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
   library:{title:'Library',screen:()=> <Library items={libraryItems} readOnly={false}/>},
   'library/empty':{title:'Library · empty',screen:()=> <Library items={[]} readOnly={false}/>},
   'library/loading':{title:'Library · loading',screen:()=> <Library items={null} readOnly={false}/>},
@@ -141,7 +171,12 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'notifications/empty':{title:'Notifications · empty',screen:()=> <Notifications items={[]} readOnly={false}/>},
   'notifications/loading':{title:'Notifications · loading',screen:()=> <Notifications items={null} readOnly={false}/>},
   'notifications/failed':{title:'Notifications · could not load',screen:()=> <Notifications items={null} readOnly={false} error="Your recordings could not load. Reload this page to try again."/>},
-  'connect/ready':{title:'Connections · phone set up',screen:()=> <Connect connection={{...data.connection,shortcutReady:true}} accountRecoverable readOnly={false} onCopy={nothing}/>},
+  'connect/chatgpt':{title:'Connections · ChatGPT',screen:()=> <Connect connection={{...data.connection,shortcutReady:true}} initialAssistant="ChatGPT" readOnly={false} onCopy={nothing} onSetupDone={nothing}/>},
+  'connect/grok':{title:'Connections · Grok',screen:()=> <Connect connection={{...data.connection,shortcutReady:true}} initialAssistant="Grok" readOnly={false} onCopy={nothing} onSetupDone={nothing}/>},
+  'connect/cursor':{title:'Connections · Cursor',screen:()=> <Connect connection={{...data.connection,shortcutReady:true}} initialAssistant="Cursor" readOnly={false} onCopy={nothing} onSetupDone={nothing}/>},
+  'connect/setup-saving':{title:'Connections · saving setup',screen:()=> <Connect connection={data.connection} setupBusy readOnly={false} onCopy={nothing} onSetupDone={nothing}/>},
+  'connect/setup-failed':{title:'Connections · setup failed',screen:()=> <Connect connection={data.connection} error="Your setup could not be saved. Try again." readOnly={false} onCopy={nothing} onSetupDone={nothing}/>},
+  'connect/ready':{title:'Connections · phone set up',screen:()=> <Connect connection={{...data.connection,shortcutReady:true}} readOnly={false} onCopy={nothing}/>},
   'home/connected':{title:'Home · phone set up',screen:()=> <Home {...homeProps} home={{...data.home,shortcutReady:true}} readOnly={false}/>},
 
   'self-host':{title:'Run your own KAI',screen:()=> <SelfHost onCopy={nothing}/>},
@@ -151,26 +186,34 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'personal/welcome':{title:'Personal KAI · Welcome',screen:()=> <InstanceProvider value><PersonalWelcome signedIn={false}/></InstanceProvider>},
   'personal/welcome-owner':{title:'Personal KAI · owner Welcome',screen:()=> <InstanceProvider value><PersonalWelcome signedIn/></InstanceProvider>},
   'personal/terms':{title:'Personal KAI · terms',screen:()=> <PersonalTerms/>},
-  'personal/setup':{title:'Personal KAI · claim notebook',screen:()=> <InstanceProvider value><Login setup onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
-  'personal/setup-code':{title:'Personal KAI · verify owner',screen:()=> <InstanceProvider value><Login setup codeSent onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
-  'personal/setup-blocked':{title:'Personal KAI · setup link needed',screen:()=> <InstanceProvider value><Login setup blocked error='Open your private setup link, or sign in if this instance already has an owner.' onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
-  'personal/login':{title:'Personal KAI · sign in',screen:()=> <InstanceProvider value><Login onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
-  'personal/login-code':{title:'Personal KAI · sign-in code',screen:()=> <InstanceProvider value><Login codeSent onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
-  'personal/login-error':{title:'Personal KAI · wrong code',screen:()=> <InstanceProvider value><Login codeSent error='This code expired or could not be checked. Ask for a new code.' onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
+  'personal/setup':{title:'Personal KAI · claim notebook',screen:()=> <InstanceProvider value><PersonalLogin setup onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
+  'personal/setup-code':{title:'Personal KAI · verify owner',screen:()=> <InstanceProvider value><PersonalLogin setup codeSent onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
+  'personal/setup-blocked':{title:'Personal KAI · setup link needed',screen:()=> <InstanceProvider value><PersonalLogin setup blocked error='Open your private setup link, or sign in if this instance already has an owner.' onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
+  'personal/login':{title:'Personal KAI · sign in',screen:()=> <InstanceProvider value><PersonalLogin onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
+  'personal/login-code':{title:'Personal KAI · sign-in code',screen:()=> <InstanceProvider value><PersonalLogin codeSent onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
+  'personal/login-error':{title:'Personal KAI · wrong code',screen:()=> <InstanceProvider value><PersonalLogin codeSent error='This code expired or could not be checked. Ask for a new code.' onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/></InstanceProvider>},
   'personal/home':{title:'Personal KAI · empty notebook',screen:()=> <InstanceProvider value><Home {...homeProps} readOnly={false} home={{...data.home,todos:[],conversations:[],peopleCount:0,trialSeconds:null,trialVerified:true}}/></InstanceProvider>},
   'personal/upload':{title:'Personal KAI · upload',screen:()=> <InstanceProvider value><Upload people={[]} readOnly={false} onFiles={nothing} onStart={nothing} onRetry={nothing}/></InstanceProvider>},
-  'personal/connect':{title:'Personal KAI · connections',screen:()=> <InstanceProvider value><Connect connection={data.connection} readOnly={false} accountRecoverable onCopy={nothing}/></InstanceProvider>},
-  'try/code': {title:'Trial · verification code',screen:()=> <Trial codeSent onSubmit={nothing} onVerify={nothing} onResend={nothing}/>},
-  'try/code-error': {title:'Trial · wrong code',screen:()=> <Trial codeSent error='Check the code and try again.' onSubmit={nothing} onVerify={nothing} onResend={nothing}/>},
-  try: {title:'Trial · join',screen:()=> <Trial onSubmit={nothing}/>},
-  'try/busy': {title:'Trial · opening',screen:()=> <Trial busy onSubmit={nothing}/>},
-  'login':{title:'Sign in',screen:()=> <Login onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
-  'login/code':{title:'Sign in · code',screen:()=> <Login codeSent onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
-  'login/busy':{title:'Sign in · busy',screen:()=> <Login busy onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
-  'login/error':{title:'Sign in · wrong code',screen:()=> <Login codeSent error="This code expired or could not be checked. Ask for a new code." onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
-  'login/signed-in':{title:'Sign in · switch notebook',screen:()=> <Login signedIn recoverable onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
-  'login/invitation':{title:'Sign in · invitation notebook',screen:()=> <Login signedIn recoverable={false} onSubmit={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
-  'try/error': {title:'Trial · could not open',screen:()=> <Trial error='This trial cannot be opened here. Use the browser where you started it.' onSubmit={nothing}/>},
+  'personal/connect':{title:'Personal KAI · connections',screen:()=> <InstanceProvider value><Connect connection={data.connection} readOnly={false} onCopy={nothing}/></InstanceProvider>},
+  'personal/settings':{title:'Personal KAI · Settings',screen:()=> <InstanceProvider value><Settings account={{signedIn:true,email:'owner@example.invalid'}} onSignOut={nothing} onDelete={nothing} onRetry={nothing}/></InstanceProvider>},
+  'try/code': {title:'Trial · verification code',screen:()=> <Trial stage="code" onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing}/>},
+  'try/code-error': {title:'Trial · wrong code',screen:()=> <Trial stage="code" error='Check the code and try again.' onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing}/>},
+  try: {title:'Trial · join',screen:()=> <Trial stage="email" onRequest={nothing} onAgree={nothing}/>},
+  'try/busy': {title:'Trial · opening',screen:()=> <Trial stage="email" busy onRequest={nothing} onAgree={nothing}/>},
+  'try/popup':{title:'Trial · agreement popup',screen:()=> <TrialPopup stage="terms" open onClose={nothing} onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing}/>},
+  'try/popup-code':{title:'Trial · code popup',screen:()=> <TrialPopup stage="code" open onClose={nothing} onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing}/>},
+  'try/popup-error':{title:'Trial · popup error',screen:()=> <TrialPopup stage="code" open error='This code expired or could not be checked. Ask for a new code.' onClose={nothing} onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing}/>},
+  'login':{title:'Sign in',screen:()=> <Login stage="email" onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
+  'login/code':{title:'Sign in · code',screen:()=> <Login stage="code" onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
+  'login/busy':{title:'Sign in · busy',screen:()=> <Login stage="email" busy onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
+  'login/error':{title:'Sign in · wrong code',screen:()=> <Login stage="code" error="This code expired or could not be checked. Ask for a new code." onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
+  'login/signed-in':{title:'Sign in · switch notebook',screen:()=> <Login stage="email" signedIn recoverable onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
+  'login/invitation':{title:'Sign in · invitation notebook',screen:()=> <Login stage="email" signedIn recoverable={false} onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing} onSignOut={nothing}/>},
+  'try/error': {title:'Trial · could not open',screen:()=> <Trial stage="email" error='This trial cannot be opened here. Use the browser where you started it.' onRequest={nothing} onAgree={nothing}/>},
+  'try/terms':{title:'Trial · verified, agree to terms',screen:()=> <Trial stage="terms" onAgree={nothing}/>},
+  'login/terms':{title:'Sign in · updated terms',screen:()=> <Login stage="terms" returning onAgree={nothing} onSignOut={nothing}/>},
+  'try/popup-updated-terms':{title:'Trial · updated terms popup',screen:()=> <TrialPopup open stage="terms" returning onClose={nothing} onAgree={nothing}/>},
+  'try/read-terms':{title:'Trial · reading terms',screen:()=> <TermsDialog open onClose={nothing}/>},
   terms:{title:'Demo terms and privacy',screen:()=> <Terms/>},
   'home/processing-info':{title:'Home · processing information',screen:()=> <Home {...homeProps} readOnly={false} initialInfoOpen home={{...data.home,trialSeconds:1556,trialVerified:true}} queue={data.queue}/>},
   'home/trial': {title:'Home · new trial',screen:()=> <Home {...homeProps} readOnly={false} home={{...data.home,todos:[],conversations:[],peopleCount:0,trialSeconds:1800,trialVerified:true}}/>},
@@ -187,9 +230,12 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   "upload/files-guide": {title:"Upload · files-guide",screen:()=> <Upload people={data.people} readOnly={false} initialGuide="files" onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
   "upload/quota-used": {title:"Upload · quota-used",screen:()=> <Upload people={data.people} readOnly={false} remainingSeconds={0} onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
   "upload/shared-quota-used": {title:"Upload · shared-quota-used",screen:()=> <Upload people={data.people} readOnly={false} remainingSeconds={0} incoming={{id:"invented",title:"New recording"}} onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
-  'upload/new-person': { title: 'Upload · add a person', screen: () => <Upload people={data.people} readOnly={false} initialType="voice" presetPerson="new" onFiles={nothing} onStart={nothing} onRetry={nothing}/> },
+  'upload/new-person': { title: 'Upload · add a person', screen: () => <Upload people={data.people} readOnly={false} initialFile={new File(["Invented audio"],"Project update.m4a")} initialType="voice" presetPerson="new" onFiles={nothing} onStart={nothing} onRetry={nothing}/> },
   'upload/shared': { title: 'Upload · a WhatsApp voice note', screen: () => <Upload people={data.people} readOnly={false} incoming={{id:'shared',title:'New recording'}} onFiles={nothing} onStart={nothing} onRetry={nothing}/> },
   'upload/loading': { title: 'Upload · opening', screen: () => <Upload people={null} readOnly={false} onFiles={nothing} onStart={nothing} onRetry={nothing}/> },
+  'upload/return-checking':{title:'Shared upload · checking',screen:()=> <SharedUploadReturn state="checking" onRetry={nothing}/>},
+  'upload/return-empty':{title:'Shared upload · no recording in this notebook',screen:()=> <SharedUploadReturn state="empty" onRetry={nothing}/>},
+  'upload/return-failed':{title:'Shared upload · check failed',screen:()=> <SharedUploadReturn state="failed" onRetry={nothing}/>},
   'upload/failed': { title: 'Upload · could not open', screen: () => <Upload people={null} readOnly={false} loadError="Your upload could not open. Try again." onFiles={nothing} onStart={nothing} onRetry={nothing}/> },
   'upload/save-failed': { title: 'Upload · could not start', screen: () => <Upload people={data.people} readOnly={false} incoming={{id:'shared',title:'New recording'}} error="KAI could not start. Try again." onFiles={nothing} onStart={nothing} onRetry={nothing}/> },
   'upload/public': { title: 'Upload · read-only', screen: () => <Upload people={null} readOnly onFiles={nothing} onStart={nothing} onRetry={nothing}/> },
@@ -213,11 +259,11 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'person/failed': { title: 'Person · could not load', screen: () => <Person person={null} readOnly={false} today={today} error="This person could not load. Go to People and try again." onFiles={nothing} /> },
   'todos/failed': { title: 'To-dos · could not finish', screen: () => <Todos todos={data.todos} readOnly={false} today={today} error="This to-do could not be finished. Try ticking it again." onFiles={nothing} onTick={nothing} /> },
   'recording/edit-failed': { title: 'Recording · edit could not save', screen: () => <LiveRecording first={data.recordings.ready} editing="s3" error="Check the words and use a real date." /> },
-  'connect/manual': {title:'Connect · build shortcut manually',screen:()=> <Connect connection={data.connection} accountRecoverable readOnly={false} showManual onCopy={nothing}/>},
-  'connect/address': {title:'Connect · show private address',screen:()=> <Connect connection={data.connection} accountRecoverable readOnly={false} showAddress onCopy={nothing}/>},
+  'connect/manual': {title:'Connect · build shortcut manually',screen:()=> <Connect connection={data.connection} readOnly={false} showManual onCopy={nothing}/>},
+  'connect/address': {title:'Connect · show private address',screen:()=> <Connect connection={data.connection} readOnly={false} showAddress onCopy={nothing}/>},
   'connect/loading': { title: 'Connect · loading', screen: () => <Connect connection={null} readOnly={false} onCopy={nothing} /> },
   'connect/failed': { title: 'Connect · could not load', screen: () => <Connect connection={null} readOnly={false} error="Your address could not load. Reload this page to try again." onCopy={nothing} /> },
-  'connect/copy-failed': { title: 'Connect · copy unavailable', screen: () => <Connect connection={data.connection} accountRecoverable readOnly={false} copyError={{at:'assistant',text:'Touch and hold the address to copy it.'}} onCopy={nothing} /> },
+  'connect/copy-failed': { title: 'Connect · copy unavailable', screen: () => <Connect connection={data.connection} readOnly={false} copyError={{at:'assistant',text:'Touch and hold the address to copy it.'}} onCopy={nothing} /> },
   'waitlist/failed': { title: 'Waitlist · could not save', screen: () => <Home {...homeProps} readOnly waitlist={<Waitlist postUrl={null} error="Please wait an hour, then reload this page." onSubmit={nothing}/>} /> },
   'operator/failed': { title: 'Download · link needed', screen: () => <Operator count={null} error="Open your private download link to see the list." onDownload={nothing}/> },
   home: { title: 'Home', screen: () => <Home {...homeProps} readOnly={false} waitlist={<DemoWaitlist />} /> },
@@ -243,10 +289,18 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'todos/empty': { title: 'To-dos · nothing open', screen: () => <LiveTodos empty /> },
   'todos/public': { title: 'To-dos · read-only', screen: () => <LiveTodos readOnly /> },
   connect: { title: 'Connect', screen: () => <LiveConnect /> },
-  'connect/sign-out': {title:'Connections · sign out here',screen:()=> <Connect connection={data.connection} readOnly={false} accountRecoverable initialSignOut='here' onCopy={nothing}/>},
-  'connect/sign-out-all': {title:'Connections · sign out everywhere',screen:()=> <Connect connection={data.connection} readOnly={false} accountRecoverable initialSignOut='everywhere' onCopy={nothing}/>},
-  'connect/invitation': {title:'Connections · invitation access',screen:()=> <Connect connection={data.connection} readOnly={false} accountRecoverable={false} onCopy={nothing}/>},
-  'connect/sign-out-failed': {title:'Connections · sign out failed',screen:()=> <Connect connection={data.connection} readOnly={false} accountRecoverable initialSignOut='here' accountError='Could not sign out. Try again.' onCopy={nothing}/>},
+  settings: {title:'Settings · your account',screen:()=> <Settings account={{signedIn:true,email:'mara@example.invalid'}} onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/public': {title:'Settings · signed out',screen:()=> <Settings account={{signedIn:false,email:null}} onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/invitation': {title:'Settings · invitation',screen:()=> <Settings account={{signedIn:true,email:null}} onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/loading': {title:'Settings · opening',screen:()=> <Settings account={null} onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/failed': {title:'Settings · unavailable',screen:()=> <Settings account={null} error="Your account could not load. Try again." onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/sign-out': {title:'Settings · sign out here',screen:()=> <Settings account={{signedIn:true,email:'mara@example.invalid'}} initialChoice="here" onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/sign-out-all': {title:'Settings · sign out everywhere',screen:()=> <Settings account={{signedIn:true,email:'mara@example.invalid'}} initialChoice="everywhere" onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/delete': {title:'Settings · delete confirmation',screen:()=> <Settings account={{signedIn:true,email:'mara@example.invalid'}} initialChoice="delete" onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/delete-failed': {title:'Settings · delete failed',screen:()=> <Settings account={{signedIn:true,email:'mara@example.invalid'}} initialChoice="delete" error="Your account could not be deleted. Try again." onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'settings/deleting': {title:'Settings · deleting',screen:()=> <Settings account={{signedIn:true,email:'mara@example.invalid'}} initialChoice="delete" busy onSignOut={nothing} onDelete={nothing} onRetry={nothing}/>},
+  'upload/messages': {title:'Upload · Messages guidance',screen:()=> <Upload people={data.people} readOnly={false} initialSource="messages" shortcutReady onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
+  'upload/telegram': {title:'Upload · Telegram guidance',screen:()=> <Upload people={data.people} readOnly={false} initialSource="telegram" shortcutReady onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
   'connect/public': { title: 'Connect · read-only', screen: () => <Connect connection={null} readOnly due="overdue" onCopy={nothing} /> },
   waitlist: { title: 'The waitlist card · signed up', screen: () => <Home {...homeProps} readOnly waitlist={<DemoWaitlist saved />} /> },
   operator: { title: 'Copal’s download page', screen: () => <Operator count={12} onDownload={nothing} /> },
@@ -259,6 +313,11 @@ function galleryHref(path: string, readOnly: boolean) {
   if (path === '/') return '#/welcome' + tail
   if (path.startsWith('/people/')) return '#/person' + tail
   if (path.startsWith('/recordings/')) return '#/recording' + tail
+  if (path.startsWith('/todos/')) {
+    if (readOnly) return '#/task/public'
+    return new URLSearchParams(path.split('?')[1]).has('edit') ? '#/task/edit' : '#/task'
+  }
+  if (path === '/todos?view=waiting') return '#/todos/waiting'
   return '#' + path + tail
 }
 

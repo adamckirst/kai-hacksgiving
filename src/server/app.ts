@@ -1,8 +1,12 @@
 import {personalInstance,mountPersonalSetup} from './personal';
+import {markProcessing} from './processing-metrics';
+import {serveAssets} from './static-assets';
+import {onboardingState,finishOnboarding,addOnboardingExample} from './onboarding';
+import {mountAccount,cleanDeletedAudio} from './account';
+import {mountEmailEntry} from './email-entry';
 import {mountLogin,type LoginOptions} from './login';
 import {quotaMailWorker,type SendQuota} from './quota-mail';
 import {searchNotebook} from './search';
-import {getTodo} from './todos';
 import {suggestionList} from './suggestion-list';
 import {recordingMailWorker,type SendReady} from './recording-mail';
 import express from 'express';
@@ -16,7 +20,7 @@ import { decide,acceptAll,peopleList,personPage } from './decisions';
 import multer from 'multer';
 import { addAudio, queueWorker, fakeTranscriber, maxAudioBytes, type Transcriber } from './audio';
 import { cookieName, createJudge, equalSecret, workspaceFor } from './access';
-import { listTodos,finishTodo } from './todos';
+import { editTodo,finishTodo,getTodo,listTodos } from './todos';
 import { mountSharing } from './sharing';
 import { mountMcp } from './mcp';
 import { mountWaitlist,xPost } from './waitlist';
@@ -27,17 +31,19 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   const quotaMail=quotaMailWorker(db,options.sendQuota,options.now);
   const mail=recordingMailWorker(db,options.sendReady,options.now);
   const queue=queueWorker(db,options.reader ?? fakeReader,options.transcriber ?? fakeTranscriber,()=>{void mail.kick();});
-  const work=()=>{void quotaMail.kick();void mail.kick();return queue.kick();};
+  const work=()=>{cleanDeletedAudio(db,options.audioDirectory ?? '.data/audio');void quotaMail.kick();void mail.kick();return queue.kick();};
   app.locals.queue={kick:work,stop:async()=>{await queue.stop();await mail.stop();await quotaMail.stop();}};void work();
   const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:maxAudioBytes,files:1,fields:2,fieldSize:2048,parts:3}}).array('recordings',1);
   app.disable('x-powered-by');
   app.use((_req,res,next) => {res.set({'Referrer-Policy':'no-referrer','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});next();});
+  app.use('/assets',serveAssets());
   mountSharing(app,db,upload,options.audioDirectory ?? '.data/audio',work);
   mountMcp(app,db);
-  if(personal)app.use(['/api/trial','/api/waitlist','/api/operator','/api/access/start'],(_req,res)=>{res.status(404).json({error:'This personal instance has no public signup.'});});
+  if(personal)app.use(['/api/trial','/api/entry','/api/waitlist','/api/operator','/api/access/start'],(_req,res)=>{res.status(404).json({error:'This personal instance has no public signup.'});});
   mountPersonalSetup(app,db,options.secureCookies??true);
   if(!personal)mountTrial(app,db,options);
   mountLogin(app,db,options);
+  if(!personal)mountEmailEntry(app,db,options);
   if(!personal)mountWaitlist(app,db,options);
   // A 20,000-character transcript can need 120 KB when JSON escapes it.
   app.use(express.json({limit:'128kb'}));
@@ -51,7 +57,11 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
     }
     next();
   });
+  mountAccount(app,db,{secureCookies:options.secureCookies,audioDirectory:options.audioDirectory ?? '.data/audio',cancel:queue.cancel});
   app.post('/api/access/start',(req,res) => {
+    // Invitation access is only available to explicitly configured test fixtures.
+    // The application entry point never supplies a judge secret.
+    if (!options.judgeSecret) {res.status(410).json({error:'Use the public demo to browse or verify your email.'});return;}
     if (!options.judgeSecret || typeof req.body?.secret !== 'string' || !equalSecret(req.body.secret,options.judgeSecret)) {res.status(403).json({error:'This link could not be opened.'});return;}
     if (res.locals.workspace === 'public') {
       const judge = createJudge(db);
@@ -62,10 +72,12 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   app.use((_req,_res,next)=>{void work();next();});
   app.get('/healthz', (_req,res) => res.json({status:'ok',...(personal?{instance:'personal'}:{}),commit:process.env.KAI_COMMIT ?? 'local',reading:!options.reader || options.reader===fakeReader ? 'fake':'connector'}));
   app.get('/api/access',(_req,res) => res.json({personal,kind:res.locals.workspace === 'public' ? 'public' : 'judge',videoUrl:options.videoUrl || null,xPostUrl:xPost(options.xPostUrl),trialSeconds:(db.prepare('SELECT trial_seconds FROM workspaces WHERE id=?').get(res.locals.workspace) as {trial_seconds:number|null}).trial_seconds}));
+  app.post('/api/onboarding/example',(_req,res)=>{try{const id=addOnboardingExample(db,res.locals.workspace);res.json({id});void work();}catch(e){if(e instanceof ReadingError)res.status(e.status).json({error:e.message});else throw e;}});
+  app.post('/api/onboarding/finish',(_req,res)=>{try{finishOnboarding(db,res.locals.workspace);res.json({ok:true});}catch(e){if(e instanceof ReadingError)res.status(e.status).json({error:e.message});else throw e;}});
   app.get('/api/connect',(_req,res)=> {
     const row=db.prepare("SELECT upload_token,mcp_token,shortcut_ready FROM workspaces WHERE id=? AND kind='judge'").get(res.locals.workspace) as {upload_token:string;mcp_token:string;shortcut_ready:number}|undefined;
     if(!row){res.status(403).json({error:'Open your own copy to connect your phone.'});return;}
-    res.json({uploadPath:'/in/'+row.upload_token,mcpPath:'/mcp/'+row.mcp_token,shortcutReady:Boolean(row.shortcut_ready)});
+    res.json({uploadPath:'/in/'+row.upload_token,mcpPath:'/mcp/'+row.mcp_token,shortcutReady:Boolean(row.shortcut_ready),assistantRecordingId:onboardingState(db,res.locals.workspace).assistantRecordingId});
   });
   app.post('/api/connect/shortcut',(req,res)=>{
     if(typeof req.body?.ready!=='boolean'){res.status(400).json({error:'Choose whether your shortcut is set up.'});return;}
@@ -81,6 +93,10 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
     const items=res.locals.workspace==='public' ? []:recordings(res.locals.workspace).filter(r=>['ready','failed'].includes(r.status));
     res.json({items,unread:items.filter(r=>!r.seen).length});
   });
+  app.get('/api/notifications/count',(_req,res)=>{
+    const row=res.locals.workspace==='public'?{unread:0}:db.prepare("SELECT count(*) AS unread FROM conversations WHERE workspace_id=? AND status IN ('ready','failed') AND notification_seen_status IS NOT status").get(res.locals.workspace);
+    res.json(row);
+  });
   app.post('/api/notifications/:id/seen',(req,res)=>{
     if(!['ready','failed'].includes(req.body?.status)){res.status(400).json({error:'Open a finished recording to read its update.'});return;}
     const result=db.prepare('UPDATE conversations SET notification_seen_status=status WHERE id=? AND workspace_id=? AND status=?').run(req.params.id,res.locals.workspace,req.body.status);
@@ -91,6 +107,10 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   app.get('/api/search',(req,res)=>{try{res.json(searchNotebook(db,res.locals.workspace,req.query.q));}catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}});
   app.get('/api/todos/:id',(req,res)=>{const todo=getTodo(db,res.locals.workspace,req.params.id);if(!todo){res.status(404).json({error:'Task not found.'});return;}res.json(todo);});
   app.get('/api/todos',(_req,res)=>res.json(listTodos(db,res.locals.workspace)));
+  app.patch('/api/todos/:id',(req,res)=> {
+    try {res.json(editTodo(db,res.locals.workspace,req.params.id,req.body));}
+    catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}
+  });
   app.post('/api/todos/:id/done',(req,res)=> {
     try {finishTodo(db,res.locals.workspace,req.params.id);res.json({ok:true});}
     catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}
@@ -110,6 +130,8 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
     catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}
   });
   app.get('/api/home',(_req,res) => res.json({
+    onboarding:onboardingState(db,res.locals.workspace),
+    hasReadyRecording:Boolean(db.prepare("SELECT 1 FROM conversations WHERE workspace_id=? AND source IN ('recording','shared') AND status='ready' LIMIT 1").get(res.locals.workspace)),
     shortcutReady:Boolean((db.prepare('SELECT shortcut_ready FROM workspaces WHERE id=?').get(res.locals.workspace) as {shortcut_ready:number}).shortcut_ready),
     trialVerified:Boolean((db.prepare('SELECT trial_verified FROM workspaces WHERE id=?').get(res.locals.workspace) as {trial_verified:number}).trial_verified),
     xPostUrl:xPost(options.xPostUrl),
@@ -131,7 +153,7 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
       else if(error instanceof SyntaxError) res.status(400).json({error:'The recording dates could not be read.'});else throw error;
     }
   });
-  app.get('/api/queue',(_req,res)=>res.json(db.prepare(`SELECT c.id,c.title,c.status,c.error,c.progress,c.awaiting_person,c.awaiting_speakers,c.recording_type,c.reserved_seconds,c.happened_on,
+  app.get('/api/queue',(_req,res)=>res.json(db.prepare(`SELECT c.id,c.title,c.source,c.status,c.error,c.progress,c.awaiting_person,c.awaiting_speakers,c.recording_type,c.reserved_seconds,c.happened_on,
     (SELECT count(*) FROM suggestions s WHERE s.workspace_id=c.workspace_id AND s.conversation_id=c.id AND s.status='proposed') AS suggestion_count
     FROM conversations c WHERE c.workspace_id=? AND (c.status IN ('waiting','listening','reading','failed')
       OR (c.status='ready' AND EXISTS(SELECT 1 FROM suggestions s WHERE s.workspace_id=c.workspace_id AND s.conversation_id=c.id AND s.status='proposed')))
@@ -160,6 +182,7 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
         const day=new Date().toISOString().slice(0,10);
         if(row.reserved_on && row.reserved_on!==day) {reserveRecording(db,res.locals.workspace);reserveReading(db,res.locals.workspace);}
         configureRecording(db,res.locals.workspace,req.params.id,req.body);
+        markProcessing(db,req.params.id,{requestedAt:Date.now()});
         db.prepare('UPDATE conversations SET awaiting_person=0,reserved_on=? WHERE id=? AND workspace_id=?').run(day,req.params.id,res.locals.workspace);
       })();
       res.json({id:req.params.id});void work();
@@ -172,7 +195,7 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
     if(!row) {res.status(404).json({error:'Recording not found.'});return;}
     const suggestions=suggestionList(db,res.locals.workspace,req.params.id);
     const person=row.person_id ? db.prepare('SELECT id,name,company,role FROM people WHERE id=? AND workspace_id=?').get(row.person_id,res.locals.workspace) ?? null:null;
-    res.json({...row,utterances:JSON.parse(row.utterances),speaker_map:JSON.parse(row.speaker_map),person,suggestions});
+    res.json({...row,assistantOffer:onboardingState(db,res.locals.workspace).assistantRecordingId===req.params.id,utterances:JSON.parse(row.utterances),speaker_map:JSON.parse(row.speaker_map),person,suggestions});
   });
   app.get('/demo.mp4',(_req,res)=> {
     if(!options.videoFile){res.status(404).end();return;}
@@ -181,7 +204,7 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   app.use('/api', (_req,res) => res.status(404).json({error:'Not found'}));
   app.use(express.static(path.resolve('dist')));
   app.get('/self-host.md',(_req,res)=>res.type('text/markdown').attachment('KAI-SELF-HOST.md').sendFile('SELF_HOST.md',{root:path.resolve('.')}));
-  app.get(['/', '/your-own-kai', '/setup', '/terms', '/login', '/try', '/home', '/search', '/library', '/notifications', '/upload', '/upload/:id', '/people', '/todos', '/todos/:id', '/connect', '/recordings/:id', '/people/:id', '/operator'], (_req,res) => res.sendFile('index.html', {root:path.resolve('dist')}));
+  app.get(['/', '/your-own-kai', '/setup', '/terms', '/login', '/try', '/home', '/search', '/library', '/notifications', '/upload', '/upload/:id', '/people', '/todos', '/todos/:id', '/connect', '/settings', '/recordings/:id', '/people/:id', '/operator'], (_req,res) => res.sendFile('index.html', {root:path.resolve('dist')}));
   app.use((err: unknown,_req:express.Request,res:express.Response,_next:express.NextFunction) => {
     if(err instanceof multer.MulterError) {res.status(400).json({error:'Choose one recording, up to 10 MB.'});return;}
     res.status(err && typeof err==='object' && 'status' in err && err.status===413 ? 413:err instanceof SyntaxError ? 400 : 500).json({error:'This request could not be completed.'});

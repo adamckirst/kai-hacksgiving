@@ -25,7 +25,7 @@ test('open to-dos cover overdue, today, tomorrow, later and no date across the y
   }finally{db.close();}
 });
 
-test('completion route is private and idempotent and preserves the original promise and quote',async()=> {
+test('editing and completing a task are private and preserve its quote and links',async()=> {
   const db=openDatabase();seed(db);
   const secret=randomBytes(32).toString('hex');const app=createApp(db,{judgeSecret:secret,secureCookies:false});
   const server=app.listen(18525,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));
@@ -35,13 +35,25 @@ test('completion route is private and idempotent and preserves the original prom
     const a=await login(),b=await login();
     const rows=await (await fetch(base+'/api/todos',{headers:{Cookie:a}})).json();const pricing=rows.find((t:{text:string})=>t.text==='Send Dana the pricing');
     const url=base+'/api/todos/'+encodeURIComponent(pricing.id)+'/done';
+    const editUrl=url.slice(0,-'/done'.length);
+    const edit=(cookie:string,body:unknown,origin?:string)=>fetch(editUrl,{method:'PATCH',headers:{Cookie:cookie,'Content-Type':'application/json',...(origin ? {Origin:origin} : {})},body:JSON.stringify(body)});
     const before=db.prepare('SELECT * FROM todos WHERE id=?').get(pricing.id) as Record<string,unknown>;
+    const changes={text:'Send revised pricing',due_on:'2028-02-29'};
+    assert.equal((await edit('',changes)).status,403);
+    assert.equal((await edit(b,changes)).status,404);
+    assert.equal((await edit(a,changes,'https://example.invalid')).status,403);
+    assert.equal((await edit(a,{...changes,text:' '})).status,400);
+    assert.equal((await edit(a,{...changes,due_on:'2027-02-29'})).status,400);
+    assert.equal((await edit(a,{...changes,quote:'Changed quote'})).status,400);
+    const saved=await edit(a,{...changes,text:'  Send revised pricing  '});
+    assert.equal(saved.status,200);
+    assert.deepEqual(await saved.json(),changes);
     assert.equal((await fetch(url,{method:'POST'})).status,403);
     assert.equal((await fetch(url,{method:'POST',headers:{Cookie:b}})).status,404);
     assert.equal((await fetch(url,{method:'POST',headers:{Cookie:a,Origin:'https://example.invalid'}})).status,403);
     assert.equal((await fetch(url,{method:'POST',headers:{Cookie:a}})).status,200);
     assert.equal((await fetch(url,{method:'POST',headers:{Cookie:a}})).status,200);
-    assert.deepEqual(db.prepare('SELECT * FROM todos WHERE id=?').get(pricing.id),{...before,status:'done'});
+    assert.deepEqual(db.prepare('SELECT * FROM todos WHERE id=?').get(pricing.id),{...before,...changes,status:'done'});
     assert.equal((await (await fetch(base+'/api/todos',{headers:{Cookie:a}})).json()).length,1);
     assert.equal((await (await fetch(base+'/api/todos',{headers:{Cookie:b}})).json()).length,2);
   }finally{await app.locals.queue.stop();await new Promise<void>(resolve=>server.close(()=>resolve()));db.close();}

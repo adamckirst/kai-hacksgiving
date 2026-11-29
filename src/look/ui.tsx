@@ -1,11 +1,12 @@
 import clsx from 'clsx'
 import { createContext, useContext, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
+import { taskHref } from '../todos'
 
 /*
  * The pieces every screen is made of. Three rules hold in all of them, and
  * `design/check.mjs` measures them at 375 px:
- *   - no text under 16 px;
+ *   - status badges at least 14 px; other text at least 16 px;
  *   - every link, button and field is at least 44 px wide and tall;
  *   - one screen has exactly one filled violet button: its one action.
  */
@@ -21,6 +22,7 @@ export const InstanceProvider=PersonalContext.Provider
 export const usePersonalInstance=()=>useContext(PersonalContext)
 const NotebookStatusContext=createContext({unread:0})
 export const NotebookStatusProvider=NotebookStatusContext.Provider
+export const SignupCardContext=createContext({enabled:false,active:false,setActive:(_active:boolean)=>{}})
 
 /* ---------- surfaces ---------- */
 
@@ -90,6 +92,8 @@ const PILL = clsx(
 const VARIANT = {
   /** The screen's one action. Use it once per screen. */
   primary: 'bg-violet-600 text-white shadow-action hover:bg-violet-700 active:bg-violet-800',
+  danger: 'bg-rose-700 text-white hover:bg-rose-800',
+  dangerQuiet: 'text-rose-700 hover:bg-rose-50',
   soft: 'bg-violet-50 text-violet-700 hover:bg-violet-100',
   quiet: 'text-zinc-600 hover:bg-zinc-100',
   outline: 'bg-white text-zinc-800 ring-1 ring-zinc-200 hover:bg-zinc-50',
@@ -149,6 +153,15 @@ export function TextLink({ href, children, icon }: { href: string; children: Rea
   )
 }
 
+export function TaskLink({ id, text, from, compact }: { id: string; text: string; from?: string; compact?: boolean }) {
+  const to = useHref()
+  return (
+    <a href={to(taskHref(id, from))} className={clsx(FOCUS, 'flex min-h-11 min-w-11 items-center wrap-anywhere rounded-lg font-bold text-zinc-900 underline decoration-zinc-400 underline-offset-4 hover:text-violet-700', compact ? 'text-base' : 'text-lg/6')}>
+      {text}
+    </a>
+  )
+}
+
 /* ---------- people, badges, chips ---------- */
 
 const AVATAR_TONES = [
@@ -187,9 +200,10 @@ export function CountBadge({ tone, count, label }: { tone: 'overdue' | 'soon' | 
   if (!count) return null
   return (
     <span
+      data-status-badge="true"
       aria-label={`${count} ${label}`}
       className={clsx(
-        'inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-base font-extrabold',
+        'inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-sm font-extrabold',
         tone === 'overdue' && 'bg-rose-600 text-white',
         tone === 'soon' && 'bg-amber-400 text-amber-950',
         tone === 'kai' && 'bg-violet-100 text-violet-800'
@@ -239,8 +253,9 @@ export function DueChip({ day, today }: { day: string | null; today: string }) {
   if (tone === 'later') return <span className="font-semibold text-zinc-600">{dueWords(day, today)}</span>
   return (
     <span
+      data-status-badge="true"
       className={clsx(
-        'inline-flex min-h-7 items-center gap-1 rounded-full px-2.5 text-base font-bold ring-1',
+        'inline-flex min-h-7 items-center gap-1 rounded-full px-2.5 text-sm font-bold ring-1',
         tone === 'overdue' ? 'bg-rose-50 text-rose-700 ring-rose-200' : 'bg-amber-50 text-amber-800 ring-amber-200'
       )}
     >
@@ -451,7 +466,7 @@ export function TabPage({
       <div className="sticky top-0 z-20 -mx-4 bg-gradient-to-b from-page from-70% to-page/0 px-4 pt-3 pb-4">
         <div className="mb-2 flex items-center justify-between gap-3 px-1">
           <span className="text-xl font-extrabold tracking-tight text-violet-700">KAI</span>
-          <div className="flex min-w-0 items-center gap-2">{readOnly && <span className="truncate text-base font-semibold text-zinc-500">{READ_ONLY}</span>}<RoundLink href="/connect" label="Connections" icon="settings"/></div>
+          <div className="flex min-w-0 items-center gap-2">{readOnly && <span className="truncate text-base font-semibold text-zinc-500">{READ_ONLY}</span>}<RoundLink href="/settings" label="Settings" icon="settings"/></div>
         </div>
         <Tabs current={current} due={due} />
       </div>
@@ -548,6 +563,6 @@ export function RecordingPicker({ onFiles, busy, disabled, label='Add recordings
 }
 
 /** The action of a tab page in the read-only copy. */
-export function WhatIsKai() {
-  return <div className="flex w-full items-center gap-3"><div className="min-w-0 flex-1"><Button variant="primary" wide href="/try">Try it yourself</Button></div><div className="shrink-0"><RoundLink href="/search" label="Search" icon="search"/></div></div>
+export function WhatIsKai({hideTrial=false}:{hideTrial?:boolean}) {
+  return <div className="flex w-full items-center gap-3">{!hideTrial && <div className="min-w-0 flex-1"><Button variant="primary" wide href="/try">Try it yourself</Button></div>}<div className="shrink-0"><RoundLink href="/search" label="Search" icon="search"/></div></div>
 }

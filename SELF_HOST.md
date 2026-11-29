@@ -2,6 +2,8 @@
 
 Paste this file into your coding agent. It installs the existing KAI code; it does not rebuild the app.
 
+Release status: automated and isolated tests use fake providers. A separate real installation has not yet been confirmed; the operator approved that check after the demo video. Stop and report any unsupported step.
+
 ## Your code, your choice of providers
 
 The supported starting point uses AssemblyAI for transcription and Claude for summaries, people and tasks. Your coding agent can be whichever assistant you prefer; it does not have to be Claude.
@@ -36,7 +38,7 @@ The app keeps one file per upload, at most 10 MB and under 30 minutes. It proces
 
 ## 2. Check the environment and code
 
-Supported path: a macOS or Linux terminal with Bash, Git, Node 24 and npm, an agent able to run commands there, and the authenticated Sprites CLI. The Sprite must also have Node 24 and npm. Check versions and CLI help rather than guessing flags. If the environment differs, stop and explain the missing prerequisite; do not change system installations without permission.
+Supported path: a macOS or Linux terminal with Bash, Git, Node 24, npm and FFmpeg (used by the local tests), an agent able to run commands there, and the authenticated Sprites CLI. The Sprite must also have Node 24 and npm. Check versions, `ffmpeg -version` and CLI help rather than guessing flags. If the environment differs, stop and explain the missing prerequisite; do not change system installations without permission.
 
 Ask where I want the new checkout. Clone `https://github.com/adamckirst/kai-hacksgiving.git` on `main` into a new directory. Read `AGENTS.md`, `PRD.md` §18, this file, `scripts/deploy-personal.sh`, `scripts/deploy-personal-on-sprite.sh`, `scripts/init-personal.ts` and `scripts/start-personal.sh`. This is an installation of existing reviewed code, not a new contest build. Preserve my selected coding agent and model; do not start the contest-building PR workflow or edit its rules. Confirm the commit belongs to merged `main`; do not deploy an unreviewed branch without my explicit testing instruction.
 

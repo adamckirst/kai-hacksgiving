@@ -15,5 +15,6 @@ export function TodosScreen({readOnly}:{readOnly:boolean}) {
     }catch{setError('This to-do could not be finished. Try ticking it again.');}
     finally{setPending(ids=>ids.filter(value=>value!==id));}
   }
-  return <Todos todos={todos} readOnly={readOnly} today={new Date().toISOString().slice(0,10)} error={error} message={message} pending={pending} onTick={id=>void finish(id)}/>;
+  const view = new URLSearchParams(location.search).get('view') === 'waiting' ? 'waiting' : 'mine';
+  return <Todos todos={todos} readOnly={readOnly} today={new Date().toISOString().slice(0,10)} view={view} error={error} message={message} pending={pending} onTick={id=>void finish(id)}/>;
 }

@@ -63,6 +63,12 @@ export function openDatabase(path:string|Buffer = ':memory:') {
       code_hash TEXT NOT NULL, browser_hash TEXT NOT NULL, expires_at INTEGER NOT NULL,
       attempts INTEGER NOT NULL DEFAULT 0, delivered INTEGER NOT NULL DEFAULT 0
     );
+    CREATE TABLE IF NOT EXISTS entry_challenges (
+      email TEXT PRIMARY KEY, id TEXT NOT NULL UNIQUE, ip_hash TEXT NOT NULL,
+      browser_hash TEXT NOT NULL UNIQUE, origin_workspace TEXT NOT NULL REFERENCES workspaces(id),
+      code_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+      delivered INTEGER NOT NULL DEFAULT 0, verified INTEGER NOT NULL DEFAULT 0
+    );
     CREATE TABLE IF NOT EXISTS browser_sessions (
       digest TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id), expires_at INTEGER NOT NULL
     );
@@ -71,6 +77,9 @@ export function openDatabase(path:string|Buffer = ':memory:') {
       setup_hash TEXT, email TEXT UNIQUE, verified_at TEXT, terms_version TEXT, terms_accepted_at TEXT
     );
     CREATE TABLE IF NOT EXISTS waitlist (email TEXT PRIMARY KEY, created_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS deleted_trial_grants (email_hash TEXT PRIMARY KEY, ip_hash TEXT UNIQUE);
+    CREATE TABLE IF NOT EXISTS deleted_usage (day TEXT PRIMARY KEY, readings INTEGER NOT NULL DEFAULT 0, recordings INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE IF NOT EXISTS deleted_audio (path TEXT PRIMARY KEY);
   `);
   db.transaction(()=> {
   if(!(db.prepare('PRAGMA table_info(recording_emails)').all() as {name:string}[]).some(c=>c.name==='title'))db.exec("ALTER TABLE recording_emails ADD COLUMN title TEXT NOT NULL DEFAULT 'Your recording'");
@@ -105,10 +114,12 @@ export function openDatabase(path:string|Buffer = ':memory:') {
   if(!waitlist.some(c=>c.name==='terms_version'))db.exec('ALTER TABLE waitlist ADD COLUMN terms_version TEXT; ALTER TABLE waitlist ADD COLUMN terms_accepted_at TEXT');
   if(!waitlist.some(c=>c.name==='workspace_id')) db.exec('ALTER TABLE waitlist ADD COLUMN workspace_id TEXT REFERENCES workspaces(id)');
   if(!columns.some(c=>c.name==='shortcut_ready'))db.exec("ALTER TABLE workspaces ADD COLUMN shortcut_ready INTEGER NOT NULL DEFAULT 0; UPDATE workspaces SET shortcut_ready=1 WHERE EXISTS (SELECT 1 FROM conversations c WHERE c.workspace_id=workspaces.id AND c.source='shared')");
+  if(!columns.some(c=>c.name==='assistant_onboarding_done'))db.exec("ALTER TABLE workspaces ADD COLUMN assistant_onboarding_done INTEGER NOT NULL DEFAULT 0; UPDATE workspaces SET assistant_onboarding_done=1 WHERE EXISTS (SELECT 1 FROM conversations c WHERE c.workspace_id=workspaces.id AND c.source IN ('recording','shared','sample'))");
   if(!columns.some(c=>c.name==='trial_ended'))db.exec('ALTER TABLE workspaces ADD COLUMN trial_ended INTEGER NOT NULL DEFAULT 0');
   if(!columns.some(c=>c.name==='trial_verified'))db.exec('ALTER TABLE workspaces ADD COLUMN trial_verified INTEGER NOT NULL DEFAULT 0');
   if(!waitlist.some(c=>c.name==='verified_at'))db.exec('ALTER TABLE waitlist ADD COLUMN verified_at TEXT; ALTER TABLE waitlist ADD COLUMN trial_ip TEXT; CREATE UNIQUE INDEX waitlist_trial_ip ON waitlist(trial_ip) WHERE trial_ip IS NOT NULL');
   const conversations=db.prepare('PRAGMA table_info(conversations)').all() as {name:string}[];
+  if(!conversations.some(c=>c.name==='processing_metrics'))db.exec("ALTER TABLE conversations ADD COLUMN processing_metrics TEXT NOT NULL DEFAULT '{}' CHECK(json_valid(processing_metrics))");
   if(!conversations.some(c=>c.name==='audio_path')) db.exec("ALTER TABLE conversations ADD COLUMN audio_path TEXT; ALTER TABLE conversations ADD COLUMN happened_at INTEGER NOT NULL DEFAULT 0; ALTER TABLE conversations ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0; ALTER TABLE conversations ADD COLUMN transcribed INTEGER NOT NULL DEFAULT 0;");
   if(!conversations.some(c=>c.name==='recording_type'))db.exec("ALTER TABLE conversations ADD COLUMN recording_type TEXT; ALTER TABLE conversations ADD COLUMN utterances TEXT NOT NULL DEFAULT '[]'; ALTER TABLE conversations ADD COLUMN speaker_map TEXT NOT NULL DEFAULT '{}'; ALTER TABLE conversations ADD COLUMN awaiting_speakers INTEGER NOT NULL DEFAULT 0");
   if(!conversations.some(c=>c.name==='batch_id')) db.exec('ALTER TABLE conversations ADD COLUMN batch_id TEXT');
@@ -127,6 +138,16 @@ export function openDatabase(path:string|Buffer = ':memory:') {
   // Older deployed steps can seed a new copy after this column already exists.
   // Fill only missing links on the two known seed rows; preserve all user decisions.
   db.exec("UPDATE todos SET person_id=CASE WHEN workspace_id='public' THEN 'dana' ELSE workspace_id||':dana' END WHERE person_id IS NULL AND id=CASE WHEN workspace_id='public' THEN 'pricing' ELSE workspace_id||':pricing' END; UPDATE todos SET person_id=owner_person_id WHERE person_id IS NULL AND id=CASE WHEN workspace_id='public' THEN 'trial' ELSE workspace_id||':trial' END;");
+  // Polling and per-person counts should read matching rows, not each notebook's history.
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS conversations_ready_to_process ON conversations(status,awaiting_person,awaiting_speakers,happened_at);
+    CREATE INDEX IF NOT EXISTS conversations_waiting_choice ON conversations(workspace_id) WHERE awaiting_person=1;
+    CREATE INDEX IF NOT EXISTS suggestions_by_recording ON suggestions(workspace_id,conversation_id,status);
+    CREATE INDEX IF NOT EXISTS suggestions_pending_person ON suggestions(workspace_id,json_extract(payload,'$.person_id')) WHERE status='proposed';
+    CREATE INDEX IF NOT EXISTS todos_by_subject ON todos(workspace_id,person_id,status,due_on);
+    CREATE INDEX IF NOT EXISTS todos_by_owner ON todos(workspace_id,owner_person_id,status,due_on);
+    CREATE INDEX IF NOT EXISTS notes_by_person ON notes(workspace_id,person_id);
+  `);
   })();
   db.exec(`CREATE VIEW IF NOT EXISTS notebook_owners AS
     SELECT email,workspace_id,verified_at FROM waitlist WHERE verified_at IS NOT NULL

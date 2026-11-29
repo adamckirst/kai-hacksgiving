@@ -45,7 +45,7 @@ and callbacks. The old global `src/style.css` is removed. Stock Catalyst is
 unchanged, including the dialog used for the editing sheet.
 
 The gallery includes loading and failure states needed by the live app.
-`check.mjs` checks all 138 states. The phone suite checks all public and judge
+`check.mjs` checks all 156 states. The phone suite checks all public and judge
 routes, choosing a person before an upload, shared recordings waiting for that choice, Home checkboxes, decisions, editing, errors and quote
 highlighting. It checks the filled violet's resting, hover and active colours,
 and waits for finite layout transitions to settle through retried assertions.
@@ -65,11 +65,12 @@ The dock at the foot of the screen holds it, except where noted.
 | Screen | Your own copy | Read-only copy |
 |---|---|---|
 | Welcome | "Try it yourself", in the page | "Try it yourself", with a quiet "Look around" |
-| Home, People, To-dos | "Add recordings": opens the upload page to choose a person, then files | "Try it yourself", to trial signup |
+| Home, People, To-dos | "Add recordings": opens App shelf, then Files and the recording type | "Try it yourself", to trial signup |
 | Recording | "Accept all · n"; "Try again" when it failed; no main action when all is decided (Copal’s request). Hidden while a suggestion is edited: "Save and accept" is then the one | "Back to Home" |
 | Person | "Review suggestions" when some wait; otherwise "Add recordings" | "Back to People" |
-| Upload | "Choose audio file", "Set up shortcut" or "Open WhatsApp" or "Choose saved audio"; "Let KAI read" for a shared recording | "Try it yourself" |
-| Connect | "Copy your address", in the first card | "Try it yourself" |
+| Upload | "Choose audio file" in the Files card, then "Let KAI read" or "Transcribe recording" after the type choice; the same choice for shared audio | "Try it yourself" |
+| Settings | No violet main action; outlined Sign out, plain Sign out everywhere, red Delete my account | Quiet Sign in |
+| Connect | "Copy your address", then "Copy assistant address" after phone setup | "Try it yourself" |
 
 ### What the look shows that the server does not send yet
 
@@ -90,7 +91,7 @@ Each is optional in `types.ts`, and the screen is whole without it.
 
 - Violet is KAI's: the one action of a screen, a suggestion, a quote. Red is
   overdue. Amber is due today or tomorrow. Nothing else is coloured.
-- No text under 16 px, and no link, button or field under 44 px. Small
+- Non-interactive status badges may use 14 px; body text stays at least 16 px, and no link, button or field is under 44 px. Small
   uppercase labels and icon-only buttons do not belong here.
 - One filled violet button per screen (`variant="primary"`). Everything else
   is `soft`, `quiet` or `outline`.
@@ -167,14 +168,74 @@ task detail each keep one violet action; all data stays notebook-scoped.
 
 Copal’s phone refinements: focused Search with a shorter notice and no subtitle; private headers omit the notebook label. Pending suggestions stay above the summary. Reviewed suggestions follow it, before the waitlist. A floating confirmation acknowledges saved decisions. Fully reviewed recordings move from the Home queue to Recent recordings.
 
-Home keeps the email-update explanation behind an info button only while processing; it supports hover, keyboard and touch. Remaining time sits in the Your demo card. The recording privacy notice lives on Upload and in Demo terms and privacy. Signup requires agreement before a code is requested.
+Home keeps the email-update explanation behind an info button only while processing; it supports hover, keyboard and touch. Remaining time sits in the Your demo card. The recording privacy notice lives on Upload and in Demo terms and privacy. Signup verifies the email first and requires agreement before creating a notebook.
 
 The trial now includes 30 minutes total; files stay at 10 MB and must be under 30 minutes. Quota rejection mail is shown in `email-quota.html` on invented durations. The remaining-time card uses the new allowance.
 
 Demo imports accept one recording at a time. The Files picker, upload guidance and terms show the single-file limit; recording types and the existing queue are unchanged.
 
-Email sign-in has initial, code, busy, error and explicit notebook-switch states. Connections includes browser sign-out and confirmation states, including the invitation warning. The same notebook reopens with a fresh verified email code; signing in adds no trial time.
-
-The exhausted demo offers Run your own KAI, keeping notification and search controls. The public setup screen explains copying instructions into a coding agent, Fly’s monthly allowance and separate provider costs, with copy/download states. Personal installations show their own Welcome, setup verification, sign-in, terms, empty notebook, Upload and Connections states. They have no public signup, waitlist, demo allowance or automatic demo deletion promise.
+Email sign-in has initial, code, busy, error and explicit notebook-switch states. Settings includes browser sign-out and deletion confirmation states, including the invitation warning. The same notebook reopens with a fresh verified email code; signing in adds no trial time.
 
 Sign-in keeps its email explanation short. The agreement includes its terms/privacy link in the label; its 20 px check retains a 44 px touch target on phones and desktop.
+
+The email card has a dashed outline. On public Home, Try it myself reuses its email and opens code entry immediately, then information/terms only for a new notebook or an outdated agreement; Keep me posted remains secondary. The floating trial action yields to the visible card action, then returns when it leaves view. Signed-in notebooks keep their existing waitlist action.
+
+Overdue/due-soon badges and status counts use 14 px type. Only the marked non-interactive badge spans receive the smaller-type exception in the phone and gallery checks.
+
+The public email card introduces both choices: try personal recordings with 30 minutes of demo time, or receive one future product email. Signed-in and saved waitlist cards retain their waitlist-only wording.
+
+The public card, trial and sign-in share email, code and post-verification terms states. Returning owners with current terms go straight to their notebook without a repeated checkbox. Updated terms have their own full-page and popup states.
+
+Welcome follows recordings → personal knowledge → assistant access. It uses “never replayed,” describes finding people, ideas and next steps, and puts the 30-minute trial before the waitlist. Try it yourself is the single signup/sign-in entry; the separate Welcome sign-in link is removed.
+
+
+App shelf and Settings follow Copal’s selected prototypes (§21). Files is
+first, with “One audio file · up to 10 MB · under 30 minutes” inside that
+card. App sharing has WhatsApp, Messages and Telegram with tappable guidance,
+plus Voice Memos instructions and a Files fallback. Sharing setup returns to
+the selected source. Only after choosing a local file does the three-type
+selector appear; no upload starts before confirmation.
+
+The gear opens Settings. Its private account card shows the authenticated
+owner’s email with no Email verified badge or Sign in link. Sign out is
+outlined; Sign out everywhere is plain. Connections follows, then a red
+Delete my account action. Confirmation explains deletion, revocation and
+limited retention. Invitation and public states expose no address or delete
+action. Settings uses the narrow no-violet-main-action exception in §21;
+body type and all target sizes retain U6’s minimums.
+
+Copal’s App shelf refinements use official WhatsApp/Telegram SVG artwork and
+Apple’s Messages PNG (approved exception). Sharing help opens in a dismissible
+popup; Send to KAI links back to Connections. Messages keeps sms: and explains
+closing the composer before selecting a conversation. The shortcut checkbox
+persists its confirmation and collapses phone setup, making the assistant
+address the main action. Claude, ChatGPT, Grok and Cursor have separate guidance based on official documentation; actual client connections remain an operator check. Official help links accompany the steps.
+
+Copal approved the compact rows on 28 November: 30 px artwork, Voice Memos
+first, WhatsApp and Messages. Telegram leaves the selection; old source links
+retain guidance. Each popup ends with Set up the KAI shortcut for iOS, linking
+to Connections with its source preserved. The sharing heading is his exact copy.
+
+
+The final onboarding revision has two phone steps only. New verified entry
+opens shortcut setup; confirming the checkbox proceeds to sharing and hides
+completed setup. Try an example instead uses the invented Sora transcript
+without audio or recording time. Once the first audio starts, or the example
+is chosen, assistant setup is offered alongside progress/results. Later or
+I've connected it ends this offer persistently. Assistant-only Connections
+omits phone setup. Existing type/speaker selection and approval stay intact.
+
+The shortcut return has checking, empty-notebook and recoverable-error states.
+It opens a pending recording's type choice instead of presenting a fresh Files
+upload. The empty state points to this notebook's sharing setup; it never
+searches other notebooks. Returning from another app refreshes pending shares.
+
+Copal's approved Welcome headline keeps Manrope for “Record” and “Forget”,
+with a bold downward arrow and equal spacing. A diagonal violet brush stroke
+crosses out and fades “Forget”; Mogra writes “Act.” to its right. The sequence
+plays once, without delaying either action. Reduced motion shows the finished
+headline immediately. Welcome now says “Keep what matters and act on it.” and
+omits the “KAI, by Kopal” footer. The five Welcome gallery states share this
+implementation.
+
+Personal KAI uses its owner's accounts, costs and retention. The gallery includes private first-owner setup, email recovery, personal terms and empty notebook states. Shared-demo Settings places the transparent dashed Your own KAI card above Delete my account; exhausted Home and Upload lead to the same copy/download guide. No private provider keys are collected by the demo.

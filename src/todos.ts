@@ -4,3 +4,13 @@ export type Todo = {
   person_id:string|null; person_name:string|null; owner_name:string|null;
   quote:string; conversation_id:string; group:typeof todoGroups[number];
 };
+
+export type TaskEdits = Pick<Todo, 'text' | 'due_on'>;
+export const taskTextLimit = 500;
+
+export function taskHref(id: string, from?: string, edit = false) {
+  const query = new URLSearchParams();
+  if (from) query.set('from', from);
+  if (edit) query.set('edit', '1');
+  return '/todos/' + encodeURIComponent(id) + (query.size ? '?' + query : '');
+}

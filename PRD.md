@@ -44,12 +44,16 @@ are technical decisions, each with its reason.
 
 **Usability** (checked in a browser test at 375 px wide, on every screen):
 
-- U6. No sideways scroll. Text at least 16 px. Tap targets at least 44 px.
+- U6. No sideways scroll. Body text at least 16 px. Non-interactive status
+  badges, including overdue/due-soon labels and their counts, may use 14 px
+  (Copal). Tap targets stay at least 44 px.
 - U7. Exactly one filled violet button: the screen's one obvious action.
   Exception (Copal): private recording pages may omit the main action while
   loading, waiting, listening or reading before the first suggestion, and
   when ready with no pending suggestions. Keep Accept all when proposals
   exist, Try again on failure and Save and accept while editing.
+  Settings uses secondary account actions rather than a filled violet main
+  button; its destructive confirmation uses red (§21, Copal's chosen design).
 - U8. Plain words. The screens never say "AI", "LLM", "entity", "extract",
   "prompt" or "token". What the AI does is credited to "KAI".
 
@@ -623,7 +627,8 @@ people, and tasks”, moving Connect out of the main tabs. He confirmed
   updates. New updates are visibly unread until their recording is opened.
   All reads and read-state changes are confined to the current notebook.
 - Connections is reached through a settings button. Home offers shortcut
-  setup until the person marks it done or KAI receives a shared recording.
+  setup through the two-step first-use guide and later assistant offer in
+  §22.
   The browser cannot inspect installed shortcuts; the state is a user
   confirmation or a successful share, not an installation claim.
 - Add recordings offers Voice Memos, WhatsApp and Files. Each app has an
@@ -807,10 +812,14 @@ restriction and the earlier exclusion of an in-app setup/code link.
   combined email-send caps. Distinguish login from signup challenges so
   codes cannot cross flows or be reused. Return generic code-request replies
   rather than disclosing whether an address owns a notebook. Never log or
-  persist a plaintext code or expose addresses in notebook APIs or MCP.
-- Add Sign in on Welcome and in settings, Sign out for this browser, and
-  Sign out everywhere for the notebook. Browser revocation does not rotate
-  upload/MCP addresses. Do not silently switch a signed-in browser to a
+  persist a plaintext code or expose addresses in notebook APIs or MCP,
+  except the authenticated owner's account response for Settings (§21).
+- Keep Sign in in settings for signed-out visitors only; signed-in owners
+  see their account and sign-out actions (§21). On Welcome, Try it yourself
+  handles both new and returning testers through §20; omit the separate Sign in action
+  **(Copal: “Update the PRD and remove Welcome’s Sign in”)**. Keep Sign out
+  for this browser and Sign out everywhere for the notebook. Browser revocation
+  does not rotate upload/MCP addresses. Do not silently switch a signed-in browser to a
   different notebook; make the change explicit before verifying it.
 - Update terms, signup and email-link wording for verified email recovery;
   increment the terms version. Existing judge invitations remain valid and
@@ -884,10 +893,319 @@ restriction and the earlier exclusion of an in-app setup/code link.
   runners and invented databases; prompt copy/download work at 375 px and
   the prompt matches the tested setup commands and human approval boundaries. Smoke-test setup/recovery in an isolated
   fixture on the existing Sprite with fake providers. Copal/tester performs
-  the separate real-instance install; mark that operator check not run until
-  confirmed, and do not claim it passed based on fixtures.
+  the separate real-instance install after the video. Copal explicitly approved
+  deferring it past merge: “just merge it and we can test it out after we finish
+  the video”. Mark it not run until confirmed; it is no longer a pre-merge gate.
+  Do not claim it passed based on fixtures. Automated checks, isolated Sprite
+  checks and the zero-blocker review remain required.
 
 Implement in order: this plan PR, email sign-in PR, then personal-instance
 setup/guide and continuation UI PR. Each goes through the existing review
 loop, merge and deployment. The secret and connector-only rules stay intact;
 AGENTS.md and the review scripts need no change for this plan.
+
+
+## 19 · Quieter email card and compact status labels (Copal)
+
+Copal approved “Allow 14 px status badges” and “Update the card flow in the
+PRD” after requesting smaller overdue labels and a secondary-looking email
+card with a dashed outline. These rules supersede §3's waitlist-only card
+and U6's former blanket 16 px minimum; all other access and spending rules
+stay unchanged.
+
+- Use 14 px type only for non-interactive status badges and counts, such as
+  overdue and due-soon labels. Body text remains at least 16 px; interactive
+  targets remain at least 44 px. Update the phone and gallery checks to
+  recognize only this narrow typography exception.
+- Give the email card a quiet dashed outline. On public Home it offers a
+  main “Try it myself” and a secondary “Keep me posted” action. Signed-in
+  notebooks keep the waitlist-only action; the trial does not replace their
+  notebook or replenish their allowance.
+- “Try it myself” uses the email already entered in that card, then opens
+  an information and terms-agreement popup before requesting a verification
+  code. The popup does not ask for the email again. It explains the existing
+  demo allowance, eligibility, privacy, email uses and deletion; its terms
+  link and required checkbox precede sending. The same email-code proof and
+  current grant limits apply before opening the empty private notebook.
+- Hide the floating public trial button while the card's trial action is
+  in view, and restore it on scrolling away. Keep one filled violet action;
+  while the popup is open, its submit action is the filled one. Search stays
+  available. Keep me posted still only joins the waitlist and grants no trial.
+- Keep the entered address in transient component state, never a URL,
+  browser storage, a log or a model call. Closing the popup retains the
+  card's input and does not grant access or send a code before agreement.
+- Checks: npm run check; gallery at 375 px; status badges are 14 px while
+  body text and tap targets retain their minimums; phone and desktop scrolling
+  hand off the trial action without duplicates; card signup reuses the email,
+  requires agreement and verifies through the existing flow; cancellation
+  preserves input; waitlist-only signup still creates no trial. Verify the
+  deployed public layout and run isolated signup checks on the Sprite with
+  invented data and fake providers; do not use real tester addresses.
+
+
+## 20 · Verify email first, reuse existing agreement (Copal)
+
+Copal reported that an email already associated with recordings was sent
+through trial information and agreement again. He approved “Verify first;
+reuse prior agreement (Recommended)”: verify the email first for everyone,
+then reopen an existing notebook using its prior agreement, and ask for
+terms only for a new notebook or changed terms. This supersedes §19's
+checkbox-before-sending order and §18's repeated agreement during sign-in.
+The email card also explains both trying KAI and joining the waitlist.
+
+- Public Home's Try it myself action reuses the entered email and immediately
+  requests a verification code. The shared demo's /try and /login entry
+  screens use the same verification-first behavior. Keep me posted remains
+  a separate waitlist-only action. No entered address goes in a URL, browser
+  storage, log, model input or notebook API response.
+- Before successful verification, the response and visible flow do not
+  disclose whether the address owns a notebook. Do not add an address-lookup
+  endpoint or show different first screens for existing/new addresses.
+  Keep generic code-request replies, existing send/guess limits, protected
+  digests, expiration, browser binding and single-use proof. The request
+  itself authorizes only the verification email, not a trial or subscription.
+- After proof, an existing verified owner with the current accepted terms
+  goes straight to the SAME notebook. Preserve recordings, remaining time,
+  grants and the existing terms version/acceptance time. Do not record a new
+  agreement merely because a code was verified. Existing login still works
+  after the 100-user cap and from a different network, with no refill.
+- A new eligible tester sees the demo information and required terms checkbox
+  AFTER verification and BEFORE any notebook, grant or trial subscription is
+  created. An existing owner whose terms version is old or missing agrees to
+  the current version after proof, before that new browser gains access.
+  Record a new acceptance version/time only on explicit agreement.
+- Keep the verified identity in short-lived server-controlled state bound to
+  the requesting browser. Closing or expiring the terms step creates no
+  grant. Repeated requests, duplicate agreement submissions and concurrent
+  claims cannot create extra notebooks, reuse proof or refill time.
+- Preserve existing notebook isolation, explicit switching of signed-in
+  browsers, invitation behavior and original-browser safeguards for legacy
+  unverified notebooks. Keep the 30-minute/100-user/one-email/one-IP grant
+  rules, daily/provider limits and shared email-send caps. No new connector,
+  key, account or provider is authorized.
+- Explain both email-card actions plainly: try personal recordings with 30
+  minutes of demo time, or receive one future product note. Keep the dashed
+  card and scrolling handoff. Returning owners see code entry without the
+  signup information or repeated checkbox when their agreement is current.
+- Checks: npm run check; gallery at 375 px; public card, /try and /login go to
+  code entry first without revealing account existence; a verified returning
+  owner opens the same notebook without a checkbox, changed quota, new rows
+  or rewritten agreement; new and outdated-agreement paths require explicit
+  consent after proof; no pre-consent grant or subscription; expiry, wrong
+  codes, replay, another browser, duplicate consent and concurrent claims
+  fail safely; existing ownership, grant and send limits remain enforced.
+  Verify the deployed public flow and isolated existing/new-owner cases on
+  the Sprite with invented data and fake providers. Never ask Copal to share
+  his address, code or recording details when checking the deployed flow.
+
+
+## 21 · App shelf, Settings and account deletion (Copal)
+
+Copal chose “app shelf is much better. let's go with that”, then Settings
+version “1”, with “everywhere not outlined, to differntiate from sign out”.
+He requested Delete my account in red and no “Email verified” label. He
+approved “Update the PRD” for these screens, the owner's account-email
+response and deletion with protected quota fingerprints retained until the
+demo ends. These rules supersede §14's source layout and direct gear-to-
+Connections route, and the blanket email-response restrictions in §§12,
+18 and 20 only for the authenticated owner's account response below.
+
+On 28 November Copal approved the compact-row revision: “without telegram”,
+“Start with voice memos”, and “Great. Deploy that”. He then approved
+“Update the PRD to match (Recommended)”. The revised source list and popup
+setup link below replace the earlier three-app shelf.
+
+### Add recordings
+
+- Use the selected App shelf layout in KAI's existing look. Files is first,
+  with Choose audio file as the main action. Its description is exactly
+  “One audio file · up to 10 MB · under 30 minutes”, replacing “Your own
+  memo, a voice note or a meeting.” Do not repeat that limits line below.
+- Show app sharing separately from local Files in compact rows with 30 px
+  official app artwork: Voice Memos first, then WhatsApp and Messages.
+  Use the heading “or share from any of your apps, for example:”. Do not
+  offer Telegram in this list; existing Telegram source links may retain
+  their guidance. Use official SVG artwork where available and Apple's
+  official PNG artwork for its apps.
+- Each row has accessible sharing help in a dismissible popup. Beneath its
+  instructions, always show “Set up the KAI shortcut for iOS”, linking to
+  Connections and preserving the selected source for the return to Upload.
+  Keep the inline Send to KAI setup link too. Guidance works by tap and
+  keyboard. Voice Memos gives manual sharing instructions and a Files
+  fallback, not the Safari-rejected launch address. WhatsApp keeps its app
+  link; Messages keeps its current composition launch, as Copal chose,
+  with guidance to close the draft and open the intended conversation.
+  Do not imply that a browser can inspect installed apps or shortcuts.
+- Make phone-sharing setup available here through Connections. If setup is
+  incomplete, guide the person there before sharing. Return to the selected
+  source afterwards. If setup is already confirmed or a share has succeeded,
+  keep it available without repeating the setup demand; let the person
+  dismiss the guidance and return to Upload. Connections also remains
+  reachable through Settings and retains assistant setup.
+- Local Files selection leads to the existing three recording-type selector
+  before upload/processing; an incoming shared recording pauses for the same
+  choice before transcription. Preserve §15's speaker rules: no person for
+  Memo from me, one speaker before transcription for Someone else, and
+  speaker assignment after transcription but before reading for Multiple
+  speakers. Selecting a file alone calls no provider.
+- Keep single imports, 10 MB, under 30 minutes, remaining trial time,
+  server-side validation, privacy notice and all daily/provider/mail limits.
+  Unsupported app launches retain clear manual-sharing and Files guidance.
+
+### Settings and the owner's account
+
+- The gear opens Settings. The selected first design has a rounded account
+  card, then a Connections card. For a verified signed-in owner, show Signed
+  in as and their email. Omit Email verified and Sign in. Sign out is an
+  outlined button; Sign out everywhere is a plain secondary button without
+  an outline. Delete my account is a separate red action below the cards.
+- Signed-out visitors see Sign in, with no private account details or
+  deletion action. Invitation-only notebooks retain their current access
+  warning and sign-out behavior; do not invent or attach an email for them.
+- Return the address only from a dedicated authenticated owner-account
+  response, scoped to that browser's notebook and marked no-store. Never
+  accept a target email or notebook from the client for this read. All
+  general notebook APIs, MCP, logs, models, URLs and browser storage remain
+  address-free; generic pre-verification responses remain unchanged.
+- Keep sign-out confirmation and existing revocation behavior. Sign out
+  everywhere revokes browser sessions but leaves sharing and MCP links
+  working. Ordinary Settings has no filled violet main action; destructive
+  confirmation uses one red Delete my account and a quiet Keep my account.
+
+### Delete my account
+
+- Only an authenticated verified owner can request deletion of their own
+  notebook. Ask for an explicit confirmation explaining that recordings,
+  people, notes and tasks will be deleted, the waitlist subscription removed,
+  all browsers signed out, and sharing/assistant links stopped. Cancel does
+  nothing. No public, invitation-only or cross-notebook deletion is allowed.
+- Delete the live notebook, its remaining audio, suggestions, people, notes,
+  tasks, notifications, queued mail, waitlist entry, ownership challenges and
+  browser sessions. Revoke upload/MCP capabilities. Work already in flight
+  must not recreate deleted rows, restart processing or enqueue more mail;
+  cancellation/restart and repeated deletion requests must be safe. A mail
+  request already handed to its provider cannot be recalled.
+- Retain protected email/IP quota fingerprints until the demo ends on
+  8 December, solely to enforce one trial per email/IP and the 100-grant
+  limit. Keep bounded usage/send counters needed for existing daily caps;
+  deletion must not reset allowances, grant totals or sending limits. Do not
+  retain raw email, IP, recording content or active access credentials for
+  this purpose. Apply these checks to every remaining grant entry path and
+  migrate existing grants without refilling time or exposing addresses.
+- Explain deletion and the limited retention in terms and its confirmation;
+  increment the terms version, preserving §20's explicit agreement rules.
+  Do not promise removal from historical checkpoints before the existing
+  end-of-demo teardown. The agent tests only invented accounts; actual
+  account deletion is initiated by the person in KAI. No Sprite, connector,
+  provider account or key is created or deleted by this change.
+
+### Delivery and checks
+
+Land this approved plan first, then the implementation with the gallery's
+new states. Both use the existing review, merge and deployment loop.
+
+- npm run check; gallery at 375 px; Files-first shelf, exact limits copy,
+  setup/return/dismiss paths, accessible sharing guidance and all three
+  recording types. Existing single-file/quota validation remains enforced.
+- Settings shows only its authenticated owner's email; public/invitation
+  responses and general notebook/MCP APIs disclose none. Sign-out actions
+  retain their behavior and distinct styles; confirmation/cancel states
+  are accessible on phones and desktop.
+- Deletion tests cover authorization, another notebook's isolation, atomic
+  database cleanup, remaining audio cleanup, browser/upload/MCP revocation,
+  outstanding verification proofs, queued/in-flight work and mail, duplicate
+  requests and restart. Deleted owners cannot reclaim a trial with the same
+  email or IP, including concurrent claims and older signup endpoints.
+  The 100-grant total and existing daily/provider/email caps cannot refill.
+- Verify the deployed layout and isolated deletion/ownership/limit cases on
+  the Sprite with invented data and fake providers. Never delete or inspect
+  a real tester's account to prove this check. Copal checks app launches and
+  sharing on his iPhone; list each launch as not run until confirmed.
+
+
+## 22 · First recording onboarding (Copal, 28 November)
+
+Copal approved the initial design and deployment, then revised it: “there's
+only two steps. One is setting up the shortcut and the other one is sending
+the recording.” He approved updating this section with “1, and give them the
+option to not upload anything but still complete the flow with synthetic
+data like the screens you showed me”. This replaces the previous three-step
+and first-ready dismissal rules, and §14's earlier setup card.
+
+- After email proof and any required terms agreement, a new verified notebook
+  opens shortcut setup as its first screen. Existing notebooks retain their
+  normal destination and data. Phone onboarding has exactly two steps: set
+  up the shortcut, then send a recording. No third processing step is shown.
+- An explicit shortcut checkbox is saved to the notebook. Checking it moves
+  directly to sharing; the completed setup step stays hidden on Home across
+  reloads and browsers. Never infer installation from opening a shortcut link.
+  A failed save remains recoverable. Setup can still be opened deliberately
+  through sharing help or Settings. Files remains available.
+- Use Copal's updated iCloud shortcut, with its public /upload return already
+  preset. Copy only the notebook's private receiving address. Manual setup
+  remains a closed disclosure. Sharing has compact Voice Memos, WhatsApp and
+  Messages rows, the approved artwork, launches and instructions. Remove the
+  rejected generic app-launch fallback sentence. Keep the horizontal type
+  selector and all speaker choices before provider processing as in §15.
+- Offer “Try an example instead” from Home's first-use guide, shortcut setup
+  and sharing. This is an explicit alternative to providing audio or setting
+  up the phone shortcut. Use the existing invented Sora sample transcript,
+  clearly labelled as made-up content. KAI reads it using the existing queue
+  and reader; proposals require the same accept/edit/reject decisions. No
+  audio, duration charge, transcription or recording email. Reading limits
+  still apply. Repeated/concurrent taps reopen the same example, without new
+  rows or repeated provider work. Never mix in another notebook's content.
+- Only after the first accepted audio starts processing, or the user chooses
+  the example, offer assistant setup. Merely selecting a file, an upload
+  waiting for type choice, arbitrary pasted text, rejected uploads and public
+  browsing cannot trigger it. Speaker identification takes priority. The
+  offer appears with processing and on Home; if processing finishes quickly,
+  it may remain beside the result so it is not missed. Never block suggestions.
+- “Connect my assistant” opens the existing assistant instructions without
+  repeating phone setup. “I've connected it” or “Later” finishes onboarding
+  persistently for that notebook; neither is proof of a working MCP connection.
+  Keep Settings' Connections entry available afterwards. Existing notebooks
+  with recordings at migration do not receive this first-use offer again.
+- No new provider, key, connector, quota, email or spending allowance. Signup
+  still verifies first and requires terms before granting the notebook.
+- Checks: npm run check; gallery at 375 px covering both phone steps, sample
+  choice, assistant offer and assistant-only setup; new verified entry starts
+  setup; shortcut confirmation hides that step and survives reload; failures
+  recover; Files and incoming shares keep type/speaker choices; no assistant
+  offer before processing/example; invented example is isolated, idempotent,
+  uses no recording quota and requires acceptance; assistant dismissal and
+  completion survive restart and stay notebook-scoped. Verify deployed layout
+  and isolated cases on the Sprite with invented data and fake providers.
+  Copal confirms installing the updated shortcut and sharing invented audio
+  on iPhone; mark this operator check not run until confirmed.
+
+
+## 23 · One public entry for judges and testers (Copal, 29 November)
+
+Copal requested “yeah just one link is enough, no need for a private judge
+link” and approved updating the PRD and disabling that entry route while
+preserving existing notebooks and sign-ins with “yes.” This supersedes the
+private invitation requirements in §§1, 3–7, 9 and 12 for the deployed demo.
+
+- Use https://kai-b6whz.sprites.app/ in the submission, launch post and judge
+  instructions. Everyone can browse the invented read-only notebook or verify
+  their email through Try it yourself for their own private trial. Keep the
+  existing 30-minute, 100-user, network, daily and email limits.
+- Stop granting notebooks through the private judge invitation in the running
+  app. An old invitation URL opens ordinary Welcome without granting access.
+  Preserve existing notebooks, sessions, email sign-in, uploads and MCP links.
+  Do not rotate internal secrets used for quota fingerprints or revoke users.
+- Stop generating or recommending private judge links. The operator's waitlist
+  download link remains private and separate. Test fixtures may still explicitly
+  enable synthetic invitation access for existing isolated checks; the deployed
+  entry point never enables it, even through an environment variable.
+- U1 now means public Welcome opens the seeded read-only notebook through Look
+  around in one tap. Trying recordings uses the existing verified-email flow;
+  its invented example remains available after access is granted. Earlier
+  invitation-specific checks are historical fixture checks, not a requirement
+  to offer invitation access in production.
+- Checks: npm run check; retired invitations grant no notebook or session;
+  stale links reach ordinary Welcome; public browsing remains read-only;
+  existing notebook access and email recovery remain intact. On the deployed
+  Sprite, confirm invitation refusal, public access and matching health commit
+  without printing secrets or inspecting tester content.

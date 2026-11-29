@@ -39,3 +39,15 @@ test('public Welcome has Look around and no video until VIDEO_URL is set',async 
   await expect(page.getByText('Read-only demo')).toBeVisible();
   await expect(page.getByText('Send Dana the pricing')).toBeVisible();
 });
+
+test('retired invitation returns to ordinary Welcome and public browsing',async({page,kai})=>{
+ const before=(kai.db.prepare("SELECT count(*) n FROM workspaces WHERE kind='judge'").get() as {n:number}).n;
+ await page.route('**/api/access/start',route=>route.fulfill({status:410,contentType:'application/json',body:JSON.stringify({error:'Use the public demo to browse or verify your email.'})}));
+ await openJudge(page,kai.secret);
+ expect(await page.evaluate(()=>location.hash)).toBe('');
+ await expect(page.getByRole('link',{name:'Try it yourself',exact:true})).toHaveAttribute('href','/try');
+ expect((kai.db.prepare("SELECT count(*) n FROM workspaces WHERE kind='judge'").get() as {n:number}).n).toBe(before);
+ await page.getByRole('link',{name:'Look around',exact:true}).click();
+ await expect(page.getByText('Read-only demo')).toBeVisible();
+ await expect(page.getByText('Send Dana the pricing')).toBeVisible();
+});
