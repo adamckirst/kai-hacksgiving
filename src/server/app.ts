@@ -19,7 +19,7 @@ import { decide,acceptAll,peopleList,personPage } from './decisions';
 import multer from 'multer';
 import { addAudio, queueWorker, fakeTranscriber, maxAudioBytes, type Transcriber } from './audio';
 import { cookieName, createJudge, equalSecret, workspaceFor } from './access';
-import { editTodo,finishTodo,getTodo,listTodos } from './todos';
+import { deleteTodo,editTodo,finishTodo,getTodo,listTodos } from './todos';
 import { taskListHref } from '../todos';
 import { mountSharing } from './sharing';
 import { mountMcp } from './mcp';
@@ -107,6 +107,10 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   app.patch('/api/todos/:id',(req,res)=> {
     try {res.json(editTodo(db,res.locals.workspace,req.params.id,req.body));}
     catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}
+  });
+  app.delete('/api/todos/:id',(req,res)=> {
+    deleteTodo(db,res.locals.workspace,req.params.id);
+    res.status(204).end();
   });
   app.post('/api/todos/:id/done',(req,res)=> {
     try {finishTodo(db,res.locals.workspace,req.params.id);res.json({ok:true});}

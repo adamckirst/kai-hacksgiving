@@ -16,6 +16,16 @@ export function finishTodo(db:KaiDatabase,workspace:string,id:string) {
   if(!result.changes)throw new ReadingError('To-do not found.',404);
 }
 
+export function deleteTodo(db: KaiDatabase, workspace: string, id: string) {
+  db.transaction(() => {
+    const deleted = db.prepare('DELETE FROM todos WHERE workspace_id=? AND id=?').run(workspace,id);
+    if (!deleted.changes) return;
+    // A pending completion can no longer apply, and must not block Accept all.
+    db.prepare(`UPDATE suggestions SET status='rejected'
+      WHERE workspace_id=? AND kind='done' AND status='proposed' AND json_extract(payload,'$.todo_id')=?`).run(workspace,id);
+  })();
+}
+
 const taskEdits = z.object({
   text: z.string().trim().min(1).max(taskTextLimit),
   due_on: realDate.nullable(),

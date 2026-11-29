@@ -25,7 +25,7 @@ test('open to-dos cover overdue, today, tomorrow, later and no date across the y
   }finally{db.close();}
 });
 
-test('editing and completing a task are private and preserve its quote and links',async()=> {
+test('editing, completing and deleting tasks are scoped to the notebook',async()=> {
   const db=openDatabase();seed(db);
   const secret=randomBytes(32).toString('hex');const app=createApp(db,{judgeSecret:secret,secureCookies:false});
   const server=app.listen(18525,'127.0.0.1');await new Promise<void>(resolve=>server.once('listening',resolve));
@@ -65,5 +65,21 @@ test('editing and completing a task are private and preserve its quote and links
     assert.equal((await (await fetch(base+'/api/todos',{headers:{Cookie:b}})).json()).length,2);
     const all=await (await fetch(base+'/api/todos?include=done',{headers:{Cookie:a}})).json();
     assert.equal(all.find((task:{id:string})=>task.id===pricing.id).status,'done');
+    const insert=db.prepare("INSERT INTO suggestions(id,workspace_id,conversation_id,kind,payload,quote,status) VALUES (?,?,?,'done',?,'I sent the revised pricing.',?)");
+    const payload=JSON.stringify({person_id:own,todo_id:pricing.id});
+    insert.run('pending-completion',before.workspace_id,before.conversation_id,payload,'proposed');
+    insert.run('accepted-completion',before.workspace_id,before.conversation_id,payload,'accepted');
+    const remove=(cookie:string,origin?:string)=>fetch(editUrl,{method:'DELETE',headers:{Cookie:cookie,...(origin ? {Origin:origin} : {})}});
+    assert.equal((await remove('')).status,403);
+    assert.equal((await remove(a,'https://example.invalid')).status,403);
+    assert.equal((await remove(b)).status,204);
+    assert.ok(db.prepare('SELECT 1 FROM todos WHERE id=?').get(pricing.id));
+    assert.equal((await remove(a)).status,204);
+    assert.equal((await remove(a)).status,204);
+    assert.equal((await fetch(editUrl,{headers:{Cookie:a}})).status,404);
+    assert.deepEqual(db.prepare("SELECT id,status FROM suggestions WHERE id IN ('pending-completion','accepted-completion') ORDER BY id").all(),[
+      {id:'accepted-completion',status:'accepted'},{id:'pending-completion',status:'rejected'},
+    ]);
+    assert.ok(db.prepare('SELECT 1 FROM conversations WHERE id=?').get(before.conversation_id));
   }finally{await app.locals.queue.stop();await new Promise<void>(resolve=>server.close(()=>resolve()));db.close();}
 });
