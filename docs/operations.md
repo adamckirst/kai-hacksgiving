@@ -76,12 +76,18 @@ elapsed time alone.
 Real-provider benchmarks need explicit operator authorization. Successful
 fake-provider checks must never be reported as real installation or timing evidence.
 
-## Private links
+## Public demo and private operator access
 
-The judge invitation and waitlist download address are secrets. The operator
-already authorized public demo access. `scripts/save-links.sh` delivers the
-private links directly to `~/kai-links.txt` with mode 600; the agent must never
-open, print, capture or paste that file. Do not change URL visibility or rotate
+Judges and testers use https://kai-b6whz.sprites.app/ to browse or verify their
+email for a private trial. The app no longer accepts private judge invitations;
+old invitation URLs open ordinary Welcome without granting a notebook. Existing
+notebooks and browser sessions remain valid. The old stored invitation value
+is retained internally because quota fingerprints depend on it; never rotate
+it to retire invitation access.
+
+The waitlist download address remains secret. `scripts/save-links.sh` saves the
+public demo URL and private download link to `~/kai-links.txt` with mode 600;
+the agent must never open, print, capture or paste that file. Do not change URL visibility or rotate
 private addresses as part of a routine deploy. Upload and MCP addresses belong
 to their notebooks and must stay out of screenshots, logs and issues.
 

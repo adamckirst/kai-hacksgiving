@@ -1169,3 +1169,34 @@ and first-ready dismissal rules, and §14's earlier setup card.
   and isolated cases on the Sprite with invented data and fake providers.
   Copal confirms installing the updated shortcut and sharing invented audio
   on iPhone; mark this operator check not run until confirmed.
+
+
+## 23 · One public entry for judges and testers (Copal, 29 November)
+
+Copal requested “yeah just one link is enough, no need for a private judge
+link” and approved updating the PRD and disabling that entry route while
+preserving existing notebooks and sign-ins with “yes.” This supersedes the
+private invitation requirements in §§1, 3–7, 9 and 12 for the deployed demo.
+
+- Use https://kai-b6whz.sprites.app/ in the submission, launch post and judge
+  instructions. Everyone can browse the invented read-only notebook or verify
+  their email through Try it yourself for their own private trial. Keep the
+  existing 30-minute, 100-user, network, daily and email limits.
+- Stop granting notebooks through the private judge invitation in the running
+  app. An old invitation URL opens ordinary Welcome without granting access.
+  Preserve existing notebooks, sessions, email sign-in, uploads and MCP links.
+  Do not rotate internal secrets used for quota fingerprints or revoke users.
+- Stop generating or recommending private judge links. The operator's waitlist
+  download link remains private and separate. Test fixtures may still explicitly
+  enable synthetic invitation access for existing isolated checks; the deployed
+  entry point never enables it, even through an environment variable.
+- U1 now means public Welcome opens the seeded read-only notebook through Look
+  around in one tap. Trying recordings uses the existing verified-email flow;
+  its invented example remains available after access is granted. Earlier
+  invitation-specific checks are historical fixture checks, not a requirement
+  to offer invitation access in production.
+- Checks: npm run check; retired invitations grant no notebook or session;
+  stale links reach ordinary Welcome; public browsing remains read-only;
+  existing notebook access and email recovery remain intact. On the deployed
+  Sprite, confirm invitation refusal, public access and matching health commit
+  without printing secrets or inspecting tester content.

@@ -24,20 +24,16 @@ me to build it, from scratch, this week.
   a private, empty notebook with **30 minutes of recording time**. Returning
   testers use the same button to reopen their notebook. Trials are limited to
   100 verified people, with one grant per email and public IP.
-- **Use an invitation:** an invitation supplied privately by the operator
-  opens a separate, editable notebook with Mara's seeded data. It is never
-  published in this repository.
 
 In a new trial, the first-use guide helps you set up the iOS shortcut and
 share a recording. **Try an example instead** lets you explore suggestions
 using an invented transcript without uploading audio. Once processing starts,
 KAI offers assistant setup; you can connect it or choose Later.
 
-For the memory demonstration, use an invited seeded notebook and the Dana
-sample transcript. KAI reads Dana's existing notes and tasks, then proposes
-marking **Send Dana the pricing** done instead of adding a duplicate promise.
-Tap the quote to inspect the evidence, then accept or reject the suggestion.
-The sample scripts are in [`src/samples.ts`](src/samples.ts).
+Judges and testers use the same public demo link. Browse Dana's existing
+notes and tasks in the read-only notebook, or try the invented example in
+your own trial. Tap a suggestion's quote to inspect its evidence, then accept
+or reject it. The sample scripts are in [`src/samples.ts`](src/samples.ts).
 
 ## What is in the demo
 
