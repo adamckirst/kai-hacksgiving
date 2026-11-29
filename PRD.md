@@ -887,8 +887,11 @@ restriction and the earlier exclusion of an in-app setup/code link.
   runners and invented databases; prompt copy/download work at 375 px and
   the prompt matches the tested setup commands and human approval boundaries. Smoke-test setup/recovery in an isolated
   fixture on the existing Sprite with fake providers. Copal/tester performs
-  the separate real-instance install; mark that operator check not run until
-  confirmed, and do not claim it passed based on fixtures.
+  the separate real-instance install after the video. Copal explicitly approved
+  deferring it past merge: “just merge it and we can test it out after we finish
+  the video”. Mark it not run until confirmed; it is no longer a pre-merge gate.
+  Do not claim it passed based on fixtures. Automated checks, isolated Sprite
+  checks and the zero-blocker review remain required.
 
 Implement in order: this plan PR, email sign-in PR, then personal-instance
 setup/guide and continuation UI PR. Each goes through the existing review
