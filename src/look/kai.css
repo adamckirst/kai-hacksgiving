@@ -4,6 +4,7 @@
 @import '@fontsource/manrope/latin-600.css';
 @import '@fontsource/manrope/latin-700.css';
 @import '@fontsource/manrope/latin-800.css';
+@import '@fontsource/mogra/latin-400.css';
 
 /* Tailwind reads its class names from the screens, here and in src/. */
 @source './';
@@ -17,6 +18,8 @@
  */
 @theme {
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-handwritten: 'Mogra', cursive;
+  --ease-welcome: cubic-bezier(0.23, 1, 0.32, 1);
   --color-page: #f7f5fb;
   --shadow-card: 0 1px 2px rgb(76 29 149 / 0.04), 0 8px 24px -12px rgb(76 29 149 / 0.14);
   --shadow-float: 0 10px 30px -10px rgb(46 16 101 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.75);
@@ -32,6 +35,35 @@
 @keyframes kai-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
+}
+
+/* One introductory sequence. Final styles also work without animation. */
+.welcome-headline { display: grid; justify-items: start; row-gap: 10px; }
+.welcome-record, .welcome-revision { display: block; text-box-trim: trim-both; text-box-edge: cap alphabetic; }
+.welcome-arrow { width: 24px; height: 22px; margin-left: 55px; overflow: visible; animation: welcome-arrow 240ms 350ms var(--ease-welcome) both; }
+.welcome-result { position: relative; display: block; width: max-content; }
+.welcome-revision { position: relative; animation: welcome-arrive 200ms 580ms var(--ease-welcome) both; }
+.welcome-forget { opacity: 0.5; animation: welcome-forget 200ms 1430ms linear both; }
+.welcome-strike { position: absolute; top: 27%; left: -5%; width: 111%; height: 52%; overflow: visible; transform: rotate(-11deg); animation: welcome-ink 360ms 1200ms var(--ease-welcome) both; }
+.welcome-act { position: absolute; left: calc(100% + 21px); top: 50%; display: inline-flex; font-family: var(--font-handwritten); font-size: 61px; font-weight: 400; line-height: 1.2; letter-spacing: 0; white-space: nowrap; transform: translateY(-50%) rotate(-6deg); }
+.welcome-act > span { display: inline-block; padding: 0 1px; animation: welcome-ink 240ms 1730ms linear both; }
+.welcome-act > span:nth-child(2) { animation-delay: 1950ms; }
+.welcome-act > span:nth-child(3) { animation-delay: 2170ms; }
+.welcome-act > span:nth-child(4) { animation-delay: 2390ms; animation-duration: 100ms; }
+@keyframes welcome-arrow {
+  from { clip-path: inset(0 0 100% 0); opacity: 0; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+@keyframes welcome-arrive {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes welcome-forget { from { opacity: 1; } to { opacity: 0.5; } }
+@keyframes welcome-ink { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@media (max-width: 340px) {
+  .welcome-headline { font-size: 36px; }
+  .welcome-arrow { margin-left: 49px; }
+  .welcome-act { left: calc(100% + 16px); font-size: 55px; }
 }
 
 html {

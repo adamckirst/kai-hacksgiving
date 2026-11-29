@@ -25,6 +25,12 @@ for (const state of states) {
   await page.goto(base + '#/' + state)
   await page.reload()
   await page.waitForTimeout(600)
+  if (state === 'welcome' || state.startsWith('welcome/')) {
+    await page.locator('.welcome-headline').evaluate(async (heading) => {
+      await document.fonts.ready
+      await Promise.all(heading.getAnimations({ subtree: true }).map((animation) => animation.finished))
+    })
+  }
   const issues = await page.evaluate(() => {
     const issues = []
     const banned = document.body.innerText.match(/\b(AI|LLM|entity|extract|prompt|token)\b/i)
