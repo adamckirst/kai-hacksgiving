@@ -3,7 +3,7 @@ import {ShareFirstRecording} from '../src/look/screens/ShareFirstRecording'
 import {Settings} from '../src/look/screens/Settings'
 import {TrialPopup} from '../src/look/screens/TrialPopup'
 import {Login} from '../src/look/screens/Login'
-import {Terms} from '../src/look/screens/Terms'
+import {Terms,TermsDialog} from '../src/look/screens/Terms'
 import {Search} from '../src/look/screens/Search'
 import {Task, type TaskData} from '../src/look/screens/Task'
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
@@ -192,6 +192,7 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'try/terms':{title:'Trial · verified, agree to terms',screen:()=> <Trial stage="terms" onAgree={nothing}/>},
   'login/terms':{title:'Sign in · updated terms',screen:()=> <Login stage="terms" returning onAgree={nothing} onSignOut={nothing}/>},
   'try/popup-updated-terms':{title:'Trial · updated terms popup',screen:()=> <TrialPopup open stage="terms" returning onClose={nothing} onAgree={nothing}/>},
+  'try/read-terms':{title:'Trial · reading terms',screen:()=> <TermsDialog open onClose={nothing}/>},
   terms:{title:'Demo terms and privacy',screen:()=> <Terms/>},
   'home/processing-info':{title:'Home · processing information',screen:()=> <Home {...homeProps} readOnly={false} initialInfoOpen home={{...data.home,trialSeconds:1556,trialVerified:true}} queue={data.queue}/>},
   'home/trial': {title:'Home · new trial',screen:()=> <Home {...homeProps} readOnly={false} home={{...data.home,todos:[],conversations:[],peopleCount:0,trialSeconds:1800,trialVerified:true}}/>},
