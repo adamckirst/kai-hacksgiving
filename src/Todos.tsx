@@ -50,8 +50,16 @@ export function TodosScreen({readOnly}:{readOnly:boolean}) {
     setMessage('Changes saved.');
   }
 
+  async function remove(id: string) {
+    const response = await fetch(taskApi+'/'+encodeURIComponent(id), {method:'DELETE'});
+    if (!response.ok) throw new Error();
+    setTodos(items=>items?.filter(task=>task.id!==id) ?? null);
+    setError('');
+    setMessage('Task deleted.');
+  }
+
   const query = new URLSearchParams(location.search);
   return <Todos todos={todos} readOnly={readOnly} today={new Date().toISOString().slice(0,10)}
     view={query.get('view') === 'waiting' ? 'waiting' : 'mine'} focusId={query.get('task') ?? undefined}
-    error={error} message={message} pending={pending} onTick={finish} onSave={save} loadPeople={loadPeople}/>;
+    error={error} message={message} pending={pending} onTick={finish} onSave={save} onDelete={remove} loadPeople={loadPeople}/>;
 }

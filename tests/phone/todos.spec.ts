@@ -101,3 +101,46 @@ test('the row menu edits a task in place and moves it between owners', async ({p
   await expect(later).toContainText('Confirm the new trial dates');
   await expect(later.getByRole('link',{name:'Dana Whitfield',exact:true})).toBeVisible();
 });
+
+test('the row menu cancels, retries and deletes both open and done tasks', async ({page,kai}) => {
+  await page.goto('/');
+  await page.evaluate(secret=>{history.replaceState(null,'','/#judge='+secret);location.reload();},kai.secret);
+  await page.getByRole('link',{name:'Try it yourself',exact:true}).click();
+  await page.goto('/todos');
+  const pricing='Send Dana the pricing';
+  const dialog=page.getByRole('alertdialog',{name:'Delete task?'});
+  async function requestDelete(text: string) {
+    await page.getByRole('button',{name:`Options for ${text}`,exact:true}).click();
+    await page.getByRole('menuitem',{name:'Delete task',exact:true}).click();
+    await expect(dialog).toContainText(text);
+  }
+  await requestDelete(pricing);
+  await expect(dialog.getByRole('button',{name:'Cancel',exact:true})).toBeFocused();
+  await assertPhone(page);
+  await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+  await expect(page.getByText(pricing,{exact:true})).toBeVisible();
+  await requestDelete(pricing);
+  await page.route('**/api/todos/*',route=>route.request().method()==='DELETE'?route.fulfill({status:503}):route.continue());
+  const confirm=dialog.getByRole('button',{name:'Delete task',exact:true});
+  await confirm.click();
+  await expect(dialog.getByRole('alert')).toHaveText('The task couldn’t be deleted. Try again.');
+  await page.unroute('**/api/todos/*');
+  await confirm.click();
+  await expect(page.getByRole('status')).toHaveText('Task deleted.');
+  await expect(page.getByText(pricing,{exact:true})).toHaveCount(0);
+
+  await page.getByRole('button',{name:'Waiting on',exact:true}).click();
+  const dates='Send the trial dates';
+  await page.getByRole('checkbox',{name:`Mark ${dates} done`}).click();
+  const done=page.getByRole('region',{name:'Done',exact:true});
+  await expect(done).toContainText(dates);
+  await requestDelete(dates);
+  await confirm.click();
+  await expect(done).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByText('Nothing to do.',{exact:false})).toBeVisible();
+  await expect(page.getByText(pricing,{exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Waiting on',exact:true}).click();
+  await expect(page.getByText('Nobody owes you anything right now.')).toBeVisible();
+  await expect(page.getByText(dates,{exact:true})).toHaveCount(0);
+});
