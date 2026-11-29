@@ -78,3 +78,27 @@ test('public trial action yields at the lower viewport edge on phone and desktop
   await page.evaluate(()=>scrollTo(0,0));await expect(floating).toBeVisible();await assertPhone(page);
  }
 });
+
+for(const entry of ['/try','/login','/home']) test(`${entry} keeps verified signup when reading terms and returning`,async({page,kai})=>{
+ await page.setExtraHTTPHeaders({'Sprite-Client-IP':`192.0.2.${entry==='/try'?191:entry==='/login'?192:193}`});
+ const email=randomUUID()+'@example.invalid';await page.goto(entry);
+ await page.getByLabel('Email',{exact:true}).fill(email);
+ await page.getByRole('button',{name:entry==='/home'?'Try it myself':'Send verification code',exact:true}).click();
+ await expect(page.getByLabel('Verification code')).toBeVisible();
+ await page.getByLabel('Verification code').fill(kai.codes.get(email)!);await page.getByRole('button',{name:'Verify email'}).click();
+ const agree=page.getByRole('button',{name:'Agree and open notebook'});
+ await expect(agree).toBeDisabled();
+ for(const close of ['button','escape']) {
+  await page.getByRole('link',{name:'demo terms and privacy',exact:true}).click();
+  const terms=page.getByRole('dialog',{name:'Demo terms and privacy',exact:true});
+  await expect(terms.getByRole('heading',{name:'Demo terms and privacy'})).toBeInViewport();await assertPhone(page);
+  expect(page.context().pages()).toHaveLength(1);await expect(page).toHaveURL(new RegExp(entry+'$'));
+  expect(kai.db.prepare('SELECT 1 FROM waitlist WHERE email=?').get(email)).toBeUndefined();
+  if(close==='button')await terms.getByRole('button',{name:'Back to signup'}).click();else await page.keyboard.press('Escape');
+  await expect(terms).toHaveCount(0);await expect(page.getByLabel('Email',{exact:true})).toHaveCount(entry==='/home'?1:0);
+  if(close==='button'){await expect(agree).toBeDisabled();await page.getByRole('checkbox').check();}
+  await expect(page.getByRole('checkbox')).toBeChecked();await expect(agree).toBeEnabled();
+ }
+ await agree.click();await expect(page).toHaveURL(/\/connect\?next=onboarding$/);
+ expect(kai.db.prepare('SELECT workspace_id FROM waitlist WHERE email=?').get(email)).toBeDefined();
+});
