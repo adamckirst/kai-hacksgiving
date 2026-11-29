@@ -38,16 +38,23 @@ test('editing and completing a task are private and preserve its quote and links
     const editUrl=url.slice(0,-'/done'.length);
     const edit=(cookie:string,body:unknown,origin?:string)=>fetch(editUrl,{method:'PATCH',headers:{Cookie:cookie,'Content-Type':'application/json',...(origin ? {Origin:origin} : {})},body:JSON.stringify(body)});
     const before=db.prepare('SELECT * FROM todos WHERE id=?').get(pricing.id) as Record<string,unknown>;
-    const changes={text:'Send revised pricing',due_on:'2028-02-29'};
+    const own=pricing.person_id;
+    const other=own.replace(/^[^:]+/,b.split('=')[1].split('.')[0]);
+    const changes={text:'Send revised pricing',due_on:'2028-02-29',owner_person_id:own};
     assert.equal((await edit('',changes)).status,403);
     assert.equal((await edit(b,changes)).status,404);
     assert.equal((await edit(a,changes,'https://example.invalid')).status,403);
     assert.equal((await edit(a,{...changes,text:' '})).status,400);
     assert.equal((await edit(a,{...changes,due_on:'2027-02-29'})).status,400);
     assert.equal((await edit(a,{...changes,quote:'Changed quote'})).status,400);
+    assert.equal((await edit(a,{...changes,owner_person_id:other})).status,400);
     const saved=await edit(a,{...changes,text:'  Send revised pricing  '});
     assert.equal(saved.status,200);
-    assert.deepEqual(await saved.json(),changes);
+    const edited=await saved.json();
+    assert.equal(edited.text,changes.text);
+    assert.equal(edited.due_on,changes.due_on);
+    assert.equal(edited.owner_person_id,own);
+    assert.equal(edited.owner_name,'Dana Whitfield');
     assert.equal((await fetch(url,{method:'POST'})).status,403);
     assert.equal((await fetch(url,{method:'POST',headers:{Cookie:b}})).status,404);
     assert.equal((await fetch(url,{method:'POST',headers:{Cookie:a,Origin:'https://example.invalid'}})).status,403);
@@ -56,5 +63,7 @@ test('editing and completing a task are private and preserve its quote and links
     assert.deepEqual(db.prepare('SELECT * FROM todos WHERE id=?').get(pricing.id),{...before,...changes,status:'done'});
     assert.equal((await (await fetch(base+'/api/todos',{headers:{Cookie:a}})).json()).length,1);
     assert.equal((await (await fetch(base+'/api/todos',{headers:{Cookie:b}})).json()).length,2);
+    const all=await (await fetch(base+'/api/todos?include=done',{headers:{Cookie:a}})).json();
+    assert.equal(all.find((task:{id:string})=>task.id===pricing.id).status,'done');
   }finally{await app.locals.queue.stop();await new Promise<void>(resolve=>server.close(()=>resolve()));db.close();}
 });

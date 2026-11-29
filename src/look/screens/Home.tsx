@@ -4,7 +4,7 @@ import {DemoInfo,ProcessingInfo} from './DemoInfo'
 import { useState, type ReactNode } from 'react'
 import { Icon } from '../icons'
 import type { HomeData, QueueItem, Sample } from '../types'
-import { SignupCardContext, AddRecordings, Area, Button, Card, DueChip, Field, FOCUS, Notice, Rows, SectionLabel, TabPage, TaskLink, TextLink, useHref, WhatIsKai, Working, Tick } from '../ui'
+import { SignupCardContext, AddRecordings, Area, Button, Card, DueChip, Field, FOCUS, Notice, Rows, SectionLabel, TabPage, TextLink, useHref, WhatIsKai, Working, Tick } from '../ui'
 
 const STATUS: Record<QueueItem['status'], string> = {
   waiting: 'Waiting',
@@ -208,8 +208,8 @@ export function Home({
           {home.todos.length ? <Rows>
             {home.todos.map(todo => (
               <li key={todo.id} className="flex gap-1 py-2 pr-4 pl-2">
-                <Tick label={`Mark ${todo.text} done`} busy={pending.includes(todo.id)} onTick={readOnly || !onTick ? undefined : ()=>onTick(todo.id)}/><div className="min-w-0 flex-1">
-                <TaskLink id={todo.id} text={todo.text} from="/home" compact />
+                <Tick label={`Mark ${todo.text} done`} busy={pending.includes(todo.id)} onTick={readOnly || !onTick ? undefined : ()=>onTick(todo.id)}/><div className="min-w-0 flex-1 pt-2">
+                <p className="wrap-anywhere text-base font-bold text-zinc-900">{todo.text}</p>
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-medium text-zinc-600">
                   {todo.person_name}<DueChip day={todo.due_on ?? null} today={today} />
                 </p></div>

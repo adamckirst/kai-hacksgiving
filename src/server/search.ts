@@ -1,5 +1,6 @@
 import type {KaiDatabase} from './db';
 import {ReadingError} from './reading';
+import {taskListHref} from '../todos';
 export type SearchHit={id:string;title:string;detail:string;href:string};
 export type SearchResults={library:SearchHit[];people:SearchHit[];tasks:SearchHit[];more:{library:boolean;people:boolean;tasks:boolean}};
 const normalize=(value:string)=>value.normalize('NFKD').replace(/\p{M}/gu,'').toLocaleLowerCase('en');
@@ -24,7 +25,7 @@ export function searchNotebook(db:KaiDatabase,workspace:string,input:unknown):Se
  return {
   library:library.slice(0,20).map(r=>({id:r.id,title:r.title,detail:excerpt(normalize(r.text).includes(normalize(q))?r.text:r.summary,q),href:(r.awaiting_person?'/upload/':'/recordings/')+encodeURIComponent(r.id)})),
   people:people.slice(0,20).map(p=>({id:p.id,title:p.name,detail:[p.role,p.company].filter(Boolean).join(' · '),href:'/people/'+encodeURIComponent(p.id)})),
-  tasks:tasks.slice(0,20).map(t=>({id:t.id,title:t.text,detail:[t.status==='done'?'Done':t.owner_name?`Waiting on ${t.owner_name}`:'Your to-do',t.person_name].filter(Boolean).join(' · '),href:'/todos/'+encodeURIComponent(t.id)})),
+  tasks:tasks.slice(0,20).map(t=>({id:t.id,title:t.text,detail:[t.status==='done'?'Done':t.owner_name?`Waiting on ${t.owner_name}`:'Your to-do',t.person_name].filter(Boolean).join(' · '),href:taskListHref(t.id)})),
   more:{library:library.length>20,people:people.length>20,tasks:tasks.length>20}
  };
 }
