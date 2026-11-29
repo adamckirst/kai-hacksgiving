@@ -25,7 +25,13 @@ test('yesterday is Overdue, urgency outranks names, and ticking finishes a promi
   await page.route('**/api/todos/*/done',route=>route.fulfill({status:500,json:{error:'Unavailable'}}));
   await checkbox.click();await expect(page.getByRole('alert')).toContainText('could not be finished');await expect(checkbox).toBeEnabled();
   await page.unroute('**/api/todos/*/done');await checkbox.click();await expect(checkbox).toHaveCount(0);
-  await expect(page.getByRole('status')).toHaveText('Marked done.');await assertPhone(page);
+  await expect(page.getByRole('status')).toHaveText('Marked done.');
+  const completed=page.getByRole('region',{name:'Done',exact:true});
+  await expect(completed.getByText('Send Dana the pricing',{exact:true})).toHaveCSS('text-decoration-line','line-through');
+  await expect(page.locator('main section').last()).toHaveAttribute('aria-label','Done');
+  await page.reload();
+  await expect(completed).toContainText('Send Dana the pricing');
+  await assertPhone(page);
   await page.getByRole('button',{name:'Waiting on',exact:true}).click();
   await expect(page.getByRole('region',{name:'Due soon',exact:true})).toContainText('Send the trial dates');
   await expect(page.getByRole('link',{name:'Ellis Rowan',exact:true})).toBeVisible();await assertPhone(page);
@@ -42,31 +48,16 @@ test('public To-dos can browse both views but cannot tick a promise',async({page
   await page.getByRole('button',{name:'Waiting on',exact:true}).click();await expect(page.getByText('Send the trial dates',{exact:true})).toBeVisible();
   await expect(page.getByRole('checkbox')).toHaveCount(0);await assertPhone(page);
   await expect(page.getByRole('button',{name:/Options for/})).toHaveCount(0);
-  const task=page.getByRole('link',{name:'Send the trial dates',exact:true});
-  await page.goto((await task.getAttribute('href'))+'&edit=1');
-  await expect(page.getByRole('heading',{name:'Send the trial dates'})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Edit task'})).toHaveCount(0);
+  await page.goto('/todos/trial');
+  await expect(page).toHaveURL(/\/todos\?task=trial$/);
+  await expect(page.getByText('Send the trial dates',{exact:true})).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('task titles open details and the row menu edits a task in Waiting on', async ({page,kai}) => {
+test('the row menu edits a task in place and moves it between owners', async ({page,kai}) => {
   await page.goto('/');
   await page.evaluate(secret=>{history.replaceState(null,'','/#judge='+secret);location.reload();},kai.secret);
   await page.getByRole('link',{name:'Try it yourself',exact:true}).click();
-  await page.goto('/home');
-  await page.getByRole('link',{name:'Send Dana the pricing',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Send Dana the pricing'})).toBeVisible();
-  await page.getByRole('link',{name:'Back to Home',exact:true}).click();
-  await page.getByRole('link',{name:'Tasks',exact:true}).click();
-  await page.getByRole('link',{name:'Send Dana the pricing',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Send Dana the pricing'})).toBeVisible();
-  await expect(page.getByRole('link',{name:'Open source recording'})).toBeVisible();
-  await page.getByRole('link',{name:'Dana Whitfield',exact:true}).click();
-  await page.getByRole('link',{name:'Send Dana the pricing',exact:true}).click();
-  await page.getByRole('button',{name:'Edit task',exact:true}).click();
-  await page.getByRole('button',{name:'Cancel',exact:true}).click();
-  await page.getByRole('link',{name:'Back to person',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Dana Whitfield'})).toBeVisible();
   await page.goto('/todos');
   await page.getByRole('button',{name:'Waiting on',exact:true}).click();
 
@@ -82,9 +73,12 @@ test('task titles open details and the row menu edits a task in Waiting on', asy
   const editor=page.getByRole('dialog',{name:'Edit task'});
   await expect(editor.getByLabel('Task text')).toHaveValue('Send the trial dates');
   await expect(editor.getByLabel('Due date')).not.toHaveValue('');
+  await expect(editor.getByLabel('Who owes this?').locator('option:checked')).toHaveText('Waiting on Ellis Rowan');
+  await expect(page).toHaveURL(/\/todos$/);
   await assertPhone(page);
   await editor.getByLabel('Task text').fill('Confirm the new trial dates');
   await editor.getByRole('button',{name:'Clear date'}).click();
+  await editor.getByLabel('Who owes this?').selectOption({ label:'Mine' });
   await page.route('**/api/todos/*',route=>route.request().method()==='PATCH'?route.fulfill({status:503}):route.continue());
   await editor.getByRole('button',{name:'Save changes'}).click();
   await expect(editor.getByRole('alert')).toHaveText('Your changes could not be saved. Try again.');
@@ -92,11 +86,18 @@ test('task titles open details and the row menu edits a task in Waiting on', asy
   await assertPhone(page);
   await page.unroute('**/api/todos/*');
   await editor.getByRole('button',{name:'Save changes'}).click();
-  await expect(page.getByRole('heading',{name:'Confirm the new trial dates'})).toBeVisible();
+  const noDate=page.getByRole('region',{name:'No date',exact:true});
+  await expect(noDate).toContainText('Confirm the new trial dates');
   await expect(page.getByRole('status')).toHaveText('Changes saved.');
   await page.reload();
-  await expect(page.getByRole('heading',{name:'Confirm the new trial dates'})).toBeVisible();
+  await expect(noDate.getByText('Confirm the new trial dates',{exact:true})).toHaveCSS('text-decoration-line','none');
   await expect(editor).toHaveCount(0);
-  await page.getByRole('link',{name:'Back to Tasks',exact:true}).click();
-  await expect(page.getByRole('region',{name:'No date',exact:true}).getByRole('link',{name:'Confirm the new trial dates'})).toBeVisible();
+  await page.getByRole('button',{name:'Options for Confirm the new trial dates'}).click();
+  await edit.click();
+  await editor.getByLabel('Due date').fill('2029-01-15');
+  await editor.getByLabel('Who owes this?').selectOption({ label:'Waiting on Dana Whitfield' });
+  await editor.getByRole('button',{name:'Save changes'}).click();
+  const later=page.getByRole('region',{name:'Later',exact:true});
+  await expect(later).toContainText('Confirm the new trial dates');
+  await expect(later.getByRole('link',{name:'Dana Whitfield',exact:true})).toBeVisible();
 });

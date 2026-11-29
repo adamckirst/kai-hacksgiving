@@ -20,6 +20,7 @@ import multer from 'multer';
 import { addAudio, queueWorker, fakeTranscriber, maxAudioBytes, type Transcriber } from './audio';
 import { cookieName, createJudge, equalSecret, workspaceFor } from './access';
 import { editTodo,finishTodo,getTodo,listTodos } from './todos';
+import { taskListHref } from '../todos';
 import { mountSharing } from './sharing';
 import { mountMcp } from './mcp';
 import { mountWaitlist,xPost } from './waitlist';
@@ -102,7 +103,7 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   app.get('/api/people', (_req,res) => res.json(peopleList(db,res.locals.workspace)));
   app.get('/api/search',(req,res)=>{try{res.json(searchNotebook(db,res.locals.workspace,req.query.q));}catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}});
   app.get('/api/todos/:id',(req,res)=>{const todo=getTodo(db,res.locals.workspace,req.params.id);if(!todo){res.status(404).json({error:'Task not found.'});return;}res.json(todo);});
-  app.get('/api/todos',(_req,res)=>res.json(listTodos(db,res.locals.workspace)));
+  app.get('/api/todos',(req,res)=>res.json(listTodos(db,res.locals.workspace,new Date(),req.query.include==='done')));
   app.patch('/api/todos/:id',(req,res)=> {
     try {res.json(editTodo(db,res.locals.workspace,req.params.id,req.body));}
     catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}
@@ -199,7 +200,8 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   });
   app.use('/api', (_req,res) => res.status(404).json({error:'Not found'}));
   app.use(express.static(path.resolve('dist')));
-  app.get(['/', '/terms', '/login', '/try', '/home', '/search', '/library', '/notifications', '/upload', '/upload/:id', '/people', '/todos', '/todos/:id', '/connect', '/settings', '/recordings/:id', '/people/:id', '/operator'], (_req,res) => res.sendFile('index.html', {root:path.resolve('dist')}));
+  app.get('/todos/:id',(req,res)=>res.redirect(taskListHref(req.params.id)));
+  app.get(['/', '/terms', '/login', '/try', '/home', '/search', '/library', '/notifications', '/upload', '/upload/:id', '/people', '/todos', '/connect', '/settings', '/recordings/:id', '/people/:id', '/operator'], (_req,res) => res.sendFile('index.html', {root:path.resolve('dist')}));
   app.use((err: unknown,_req:express.Request,res:express.Response,_next:express.NextFunction) => {
     if(err instanceof multer.MulterError) {res.status(400).json({error:'Choose one recording, up to 10 MB.'});return;}
     res.status(err && typeof err==='object' && 'status' in err && err.status===413 ? 413:err instanceof SyntaxError ? 400 : 500).json({error:'This request could not be completed.'});

@@ -1,7 +1,7 @@
 import {test,expect} from './fixture';
 import {assertPhone} from './usability';
 async function search(page:import('@playwright/test').Page,q:string){await page.getByLabel('Search your notebook').fill(q);await page.getByRole('button',{name:'Search',exact:true}).click();}
-test('search sits right of the main action and finds all three kinds; task results open the exact task',async({page,kai})=>{
+test('search sits right of the main action and finds all three kinds; task results focus the exact row in Tasks',async({page,kai})=>{
  await page.goto('/');await page.evaluate(s=>{history.replaceState(null,'','/#judge='+s);location.reload()},kai.secret);await page.getByRole('link',{name:'Try it yourself',exact:true}).click();
  const action=await page.getByRole('link',{name:'Add recordings',exact:true}).boundingBox(),find=await page.getByRole('link',{name:'Search',exact:true}).boundingBox();expect(find!.x).toBeGreaterThan(action!.x+action!.width-1);await assertPhone(page);
  await page.getByRole('link',{name:'Search',exact:true}).click();await expect(page.getByLabel('Search your notebook')).toBeFocused();await expect(page.getByText('Find tasks, recordings by title or words, and people by details or notes.',{exact:true})).toBeVisible();await assertPhone(page);await search(page,'Dana');
@@ -9,9 +9,11 @@ test('search sits right of the main action and finds all three kinds; task resul
  await page.getByRole('region',{name:'People',exact:true}).getByRole('link').click();await expect(page.getByRole('heading',{name:'Dana Whitfield',exact:true})).toBeVisible();await page.goBack();
  await expect(page.getByLabel('Search your notebook')).toHaveValue('Dana');
  await page.getByRole('region',{name:'Tasks',exact:true}).getByRole('link',{name:/Send Dana the pricing/}).click();
- await expect(page.getByRole('heading',{name:'Send Dana the pricing',exact:true})).toBeVisible();await assertPhone(page);
- await page.getByRole('button',{name:'Mark done',exact:true}).click();await expect(page.getByText('Done',{exact:true})).toBeVisible();await assertPhone(page);
- await page.getByRole('link',{name:'Back to Search',exact:true}).click();await expect(page.getByRole('region',{name:'Tasks',exact:true})).toContainText('Done');
+ await expect(page.getByRole('heading',{name:'Tasks',exact:true})).toBeVisible();
+ await expect(page.getByRole('listitem').filter({hasText:'Send Dana the pricing'})).toBeFocused();await assertPhone(page);
+ await page.getByRole('checkbox',{name:'Mark Send Dana the pricing done',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Done',exact:true})).toContainText('Send Dana the pricing');await assertPhone(page);
+ await page.goBack();await expect(page.getByRole('region',{name:'Tasks',exact:true})).toContainText('Done');
  await page.getByRole('region',{name:'Library',exact:true}).getByRole('link').first().click();await expect(page.getByRole('region',{name:'The words',exact:true})).toBeVisible();
 });
 test('search handles no matches, failure and retry, and clears results when the query changes',async({page})=>{
@@ -20,7 +22,7 @@ test('search handles no matches, failure and retry, and clears results when the 
  await page.unroute('**/api/search?*');await page.getByRole('button',{name:'Search',exact:true}).click();await expect(page.getByRole('region',{name:'People',exact:true})).toContainText('Dana Whitfield');
  await page.getByLabel('Search your notebook').fill('Ellis');await expect(page.getByRole('region',{name:'People',exact:true})).toHaveCount(0);await page.getByRole('button',{name:'Search',exact:true}).click();await expect(page.getByRole('region',{name:'People',exact:true})).toContainText('Ellis Rowan');
 });
-test('public search stays read-only, including task details',async({page})=>{
+test('public search stays read-only, including tasks',async({page})=>{
  await page.goto('/home');await page.getByRole('link',{name:'Search',exact:true}).click();await search(page,'pricing');await assertPhone(page);
  await page.getByRole('region',{name:'Tasks',exact:true}).getByRole('link').click();await expect(page.getByText('Read-only demo',{exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'Mark done',exact:true})).toHaveCount(0);await assertPhone(page);
 });

@@ -1,7 +1,6 @@
 import clsx from 'clsx'
 import { createContext, useContext, type ComponentPropsWithoutRef, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
-import { taskHref } from '../todos'
 
 /*
  * The pieces every screen is made of. Three rules hold in all of them, and
@@ -146,15 +145,6 @@ export function TextLink({ href, children, icon }: { href: string; children: Rea
     >
       {children}
       {icon && <Icon name={icon} className="size-4" />}
-    </a>
-  )
-}
-
-export function TaskLink({ id, text, from, compact }: { id: string; text: string; from?: string; compact?: boolean }) {
-  const to = useHref()
-  return (
-    <a href={to(taskHref(id, from))} className={clsx(FOCUS, 'flex min-h-11 min-w-11 items-center wrap-anywhere rounded-lg font-bold text-zinc-900 underline decoration-zinc-400 underline-offset-4 hover:text-violet-700', compact ? 'text-base' : 'text-lg/6')}>
-      {text}
     </a>
   )
 }

@@ -18,12 +18,12 @@ export const people: Person[] = [
 ]
 
 export const todos: Todo[] = [
-  { id: 't1', text: 'Send Dana the pricing', due_on: day(-2), owner_person_id: null, person_id: 'dana', person_name: 'Dana Whitfield', owner_name: null, quote: 'I promised to send Dana the pricing.', conversation_id: 'dana-call', group: 'Overdue' },
-  { id: 't2', text: 'Send Ellis the trial checklist', due_on: day(1), owner_person_id: null, person_id: 'ellis', person_name: 'Ellis Rowan', owner_name: null, quote: 'I promised to send a trial checklist tomorrow.', conversation_id: 'ellis-call', group: 'Due soon' },
-  { id: 't3', text: 'Book the onboarding call with Fernhill', due_on: day(6), owner_person_id: null, person_id: 'ines', person_name: 'Ines Marlow', owner_name: null, quote: 'I said I would book the onboarding call.', conversation_id: 'ines-call', group: 'Later' },
-  { id: 't4', text: 'Write up the clinic interview notes', due_on: null, owner_person_id: null, person_id: null, person_name: null, owner_name: null, quote: 'I should write up the interview notes.', conversation_id: 'ines-call', group: 'No date' },
-  { id: 't5', text: 'Send the trial dates', due_on: day(0), owner_person_id: 'ellis', person_id: 'ellis', person_name: 'Ellis Rowan', owner_name: 'Ellis Rowan', quote: 'Ellis promised to send the trial dates.', conversation_id: 'ellis-call', group: 'Due soon' },
-  { id: 't6', text: 'Share last year’s no-show numbers', due_on: day(8), owner_person_id: 'ines', person_id: 'ines', person_name: 'Ines Marlow', owner_name: 'Ines Marlow', quote: 'Ines will share last year’s no-show numbers.', conversation_id: 'ines-call', group: 'Later' },
+  { id: 't1', text: 'Send Dana the pricing', due_on: day(-2), owner_person_id: null, person_id: 'dana', person_name: 'Dana Whitfield', owner_name: null, quote: 'I promised to send Dana the pricing.', conversation_id: 'dana-call', status: 'open', group: 'Overdue' },
+  { id: 't2', text: 'Send Ellis the trial checklist', due_on: day(1), owner_person_id: null, person_id: 'ellis', person_name: 'Ellis Rowan', owner_name: null, quote: 'I promised to send a trial checklist tomorrow.', conversation_id: 'ellis-call', status: 'open', group: 'Due soon' },
+  { id: 't3', text: 'Book the onboarding call with Fernhill', due_on: day(6), owner_person_id: null, person_id: 'ines', person_name: 'Ines Marlow', owner_name: null, quote: 'I said I would book the onboarding call.', conversation_id: 'ines-call', status: 'open', group: 'Later' },
+  { id: 't4', text: 'Write up the clinic interview notes', due_on: null, owner_person_id: null, person_id: null, person_name: null, owner_name: null, quote: 'I should write up the interview notes.', conversation_id: 'ines-call', status: 'open', group: 'No date' },
+  { id: 't5', text: 'Send the trial dates', due_on: day(0), owner_person_id: 'ellis', person_id: 'ellis', person_name: 'Ellis Rowan', owner_name: 'Ellis Rowan', quote: 'Ellis promised to send the trial dates.', conversation_id: 'ellis-call', status: 'open', group: 'Due soon' },
+  { id: 't6', text: 'Share last year’s no-show numbers', due_on: day(8), owner_person_id: 'ines', person_id: 'ines', person_name: 'Ines Marlow', owner_name: 'Ines Marlow', quote: 'Ines will share last year’s no-show numbers.', conversation_id: 'ines-call', status: 'open', group: 'Later' },
 ]
 
 export const home: HomeData = {
