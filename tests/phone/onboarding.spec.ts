@@ -5,7 +5,7 @@ import {assertPhone} from './usability';
 test('two-step guide hides confirmed setup, returns audio to type choice and offers assistant setup after processing starts',async({page,context,kai})=>{
  const owner=createJudge(kai.db,false);
  kai.db.prepare('UPDATE workspaces SET trial_verified=1,trial_seconds=1800 WHERE id=?').run(owner.id);
- await context.addCookies([{name:'kai_session',value:owner.cookie,url:'http://127.0.0.1:18520'}]);
+ await context.addCookies([{name:'kai_session',value:owner.cookie,url:kai.url}]);
  await page.route('**/api/connect',async route=>{const r=await route.fetch();const d=await r.json();await route.fulfill({json:{...d,uploadPath:'/in/layout-example',mcpPath:'/mcp/layout-example'}})});
  await page.goto('/home');await expect(page.getByRole('heading',{name:'Welcome to your notebook'})).toBeVisible();await assertPhone(page);
  await page.getByRole('link',{name:'Set up the KAI shortcut',exact:true}).click();
@@ -34,7 +34,7 @@ test('two-step guide hides confirmed setup, returns audio to type choice and off
 
 test('an invented example skips audio, reaches suggestions and assistant setup, and Later completes onboarding',async({page,context,kai})=>{
  const owner=createJudge(kai.db,false);kai.db.prepare('UPDATE workspaces SET trial_verified=1,trial_seconds=1800 WHERE id=?').run(owner.id);
- await context.addCookies([{name:'kai_session',value:owner.cookie,url:'http://127.0.0.1:18520'}]);
+ await context.addCookies([{name:'kai_session',value:owner.cookie,url:kai.url}]);
  await page.route('**/api/connect',async r=>{const response=await r.fetch(),data=await response.json();await r.fulfill({json:{...data,uploadPath:'/in/layout-example',mcpPath:'/mcp/layout-example'}})});
  await page.goto('/connect?next=onboarding');await page.getByRole('button',{name:'Try an example instead'}).click();await expect(page).toHaveURL(/\/recordings\//);
  await expect(page.getByText('This example uses made-up people and events. You choose which suggestions to keep.')).toBeVisible();await expect(page.getByRole('link',{name:'Connect my assistant'})).toBeVisible();await assertPhone(page);

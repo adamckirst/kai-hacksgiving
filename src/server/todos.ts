@@ -1,6 +1,7 @@
 import type { KaiDatabase } from './db';
-import { ReadingError } from './reading';
-import type { Todo } from '../todos';
+import { z } from 'zod';
+import { ReadingError, realDate } from './reading';
+import { taskTextLimit, type TaskEdits, type Todo } from '../todos';
 
 export function listTodos(db:KaiDatabase,workspace:string,now=new Date()):Todo[] {
   const today=now.toISOString().slice(0,10),tomorrow=new Date(now.getTime()+86400000).toISOString().slice(0,10);
@@ -14,6 +15,20 @@ export function listTodos(db:KaiDatabase,workspace:string,now=new Date()):Todo[]
 export function finishTodo(db:KaiDatabase,workspace:string,id:string) {
   const result=db.prepare("UPDATE todos SET status='done' WHERE workspace_id=? AND id=?").run(workspace,id);
   if(!result.changes)throw new ReadingError('To-do not found.',404);
+}
+
+const taskEdits = z.object({
+  text: z.string().trim().min(1).max(taskTextLimit),
+  due_on: realDate.nullable(),
+}).strict();
+
+export function editTodo(db: KaiDatabase, workspace: string, id: string, input: unknown): TaskEdits {
+  const result = taskEdits.safeParse(input);
+  if (!result.success) throw new ReadingError('Enter task text up to 500 characters and a valid due date, or leave the date blank.');
+  const { text, due_on } = result.data;
+  const updated = db.prepare('UPDATE todos SET text=?,due_on=? WHERE workspace_id=? AND id=?').run(text,due_on,workspace,id);
+  if (!updated.changes) throw new ReadingError('Task not found.', 404);
+  return result.data;
 }
 
 export function getTodo(db:KaiDatabase,workspace:string,id:string) {

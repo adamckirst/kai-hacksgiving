@@ -1,6 +1,9 @@
 import { useState } from 'react'
+import { Dropdown, DropdownButton, DropdownItem, DropdownMenu } from '../../catalyst/dropdown'
+import { taskHref } from '../../todos'
+import { Icon } from '../icons'
 import type { Todo, TodoGroup } from '../types'
-import { AddRecordings, Card, DueChip, Notice, Rows, SectionLabel, Segmented, TabPage, TextLink, Tick, WhatIsKai } from '../ui'
+import { AddRecordings, Card, DueChip, FOCUS, Notice, Rows, SectionLabel, Segmented, TabPage, TaskLink, TextLink, Tick, useHref, WhatIsKai } from '../ui'
 
 const GROUPS: { key: TodoGroup; tone: 'overdue' | 'soon' | 'plain' }[] = [
   { key: 'Overdue', tone: 'overdue' },
@@ -38,7 +41,9 @@ export function Todos({
   onFiles?: (files: File[]) => void
 }) {
   const [view, setView] = useState(firstView)
+  const to = useHref()
   const waiting = view === 'waiting'
+  const from = waiting ? '/todos?view=waiting' : undefined
   const shown = todos?.filter((todo) => Boolean(todo.owner_person_id) === waiting)
   const count = (group: TodoGroup) => todos?.filter((todo) => todo.group === group).length ?? 0
   const overdue = count('Overdue')
@@ -93,13 +98,25 @@ export function Todos({
                 return (
                   <li key={todo.id} className="flex gap-1 py-2 pr-4 pl-2">
                     <Tick label={`Mark ${todo.text} done`} busy={pending.includes(todo.id)} onTick={readOnly ? undefined : () => onTick(todo.id)} />
-                    <div className="min-w-0 flex-1 pt-2">
-                      <p className="text-lg/6 font-bold text-zinc-900">{todo.text}</p>
+                    <div className="min-w-0 flex-1">
+                      <TaskLink id={todo.id} text={todo.text} from={from} />
                       <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {personId && personName && <TextLink href={'/people/' + encodeURIComponent(personId)}>{personName}</TextLink>}
                         <DueChip day={todo.due_on} today={today} />
                       </p>
                     </div>
+                    {!readOnly && (
+                      <Dropdown>
+                        <DropdownButton as="button" type="button" aria-label={`Options for ${todo.text}`} disabled={pending.includes(todo.id)} className={`${FOCUS} grid size-11 shrink-0 place-items-center self-start rounded-full text-zinc-600 hover:bg-zinc-100 disabled:opacity-50`}>
+                          <Icon name="more" />
+                        </DropdownButton>
+                        <DropdownMenu anchor="bottom end" className="z-40">
+                          <DropdownItem href={to(taskHref(todo.id, from, true))} className="min-h-11 !text-base data-focus:!bg-violet-50 data-focus:!text-violet-700">
+                            <Icon name="pencil" /> Edit task
+                          </DropdownItem>
+                        </DropdownMenu>
+                      </Dropdown>
+                    )}
                   </li>
                 )
               })}

@@ -6,7 +6,6 @@ import {mountEmailEntry} from './email-entry';
 import {mountLogin,type LoginOptions} from './login';
 import {quotaMailWorker,type SendQuota} from './quota-mail';
 import {searchNotebook} from './search';
-import {getTodo} from './todos';
 import {suggestionList} from './suggestion-list';
 import {recordingMailWorker,type SendReady} from './recording-mail';
 import express from 'express';
@@ -20,7 +19,7 @@ import { decide,acceptAll,peopleList,personPage } from './decisions';
 import multer from 'multer';
 import { addAudio, queueWorker, fakeTranscriber, maxAudioBytes, type Transcriber } from './audio';
 import { cookieName, createJudge, equalSecret, workspaceFor } from './access';
-import { listTodos,finishTodo } from './todos';
+import { editTodo,finishTodo,getTodo,listTodos } from './todos';
 import { mountSharing } from './sharing';
 import { mountMcp } from './mcp';
 import { mountWaitlist,xPost } from './waitlist';
@@ -104,6 +103,10 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   app.get('/api/search',(req,res)=>{try{res.json(searchNotebook(db,res.locals.workspace,req.query.q));}catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}});
   app.get('/api/todos/:id',(req,res)=>{const todo=getTodo(db,res.locals.workspace,req.params.id);if(!todo){res.status(404).json({error:'Task not found.'});return;}res.json(todo);});
   app.get('/api/todos',(_req,res)=>res.json(listTodos(db,res.locals.workspace)));
+  app.patch('/api/todos/:id',(req,res)=> {
+    try {res.json(editTodo(db,res.locals.workspace,req.params.id,req.body));}
+    catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}
+  });
   app.post('/api/todos/:id/done',(req,res)=> {
     try {finishTodo(db,res.locals.workspace,req.params.id);res.json({ok:true});}
     catch(error){if(error instanceof ReadingError)res.status(error.status).json({error:error.message});else throw error;}

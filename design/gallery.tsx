@@ -5,7 +5,7 @@ import {TrialPopup} from '../src/look/screens/TrialPopup'
 import {Login} from '../src/look/screens/Login'
 import {Terms,TermsDialog} from '../src/look/screens/Terms'
 import {Search} from '../src/look/screens/Search'
-import {Task} from '../src/look/screens/Task'
+import {Task, type TaskData} from '../src/look/screens/Task'
 import { StrictMode, useEffect, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '../src/look/kai.css'
@@ -109,7 +109,15 @@ const speakerPassages=[{speaker:'A',text:'I will send the notes tomorrow.',start
 const searchResults={library:[{id:'dana-call',title:'First call with Dana',detail:'Dana wants pricing for three clinics.',href:'/recordings/dana-call'}],people:[{id:'dana',title:'Dana Whitfield',detail:'Operations lead · Willow Dental',href:'/people/dana'}],tasks:[{id:'pricing',title:'Send Dana the pricing',detail:'Your to-do · Dana Whitfield',href:'/todos/pricing'}],more:{library:false,people:false,tasks:false}}
 const searchProps={query:'Dana',results:searchResults,readOnly:false,onQuery:nothing,onSearch:nothing}
 const taskExample={id:'pricing',text:'Send Dana the pricing',status:'open' as const,due_on:today,owner_name:null,person_name:'Dana Whitfield',person_id:'dana',quote:'I promised to send Dana the pricing.',conversation_id:'dana-call'}
-const taskProps={task:taskExample,readOnly:false,onDone:nothing,onRetry:nothing,back:'/search'}
+const taskProps={task:taskExample,readOnly:false,onDone:nothing,onRetry:nothing,onEdit:nothing,onSave:nothing,onCancel:nothing,back:'/search',backLabel:'Back to Search'}
+
+function LiveTask({ editing: firstEditing = false, editError = '' }: { editing?: boolean; editError?: string }) {
+  const [task, setTask] = useState<TaskData>(taskExample)
+  const [editing, setEditing] = useState(firstEditing)
+  return <Task {...taskProps} task={task} editing={editing} editError={editError}
+    onEdit={() => setEditing(true)} onCancel={() => setEditing(false)}
+    onSave={(edits) => { setTask(current => ({ ...current, ...edits })); setEditing(false) }} />
+}
 const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'onboarding/assistant':{title:'First recording · assistant setup',screen:()=> <Connect assistantOnly canFinish onFinish={nothing} connection={data.connection} readOnly={false} onCopy={nothing}/>},
   'onboarding/processing-assistant':{title:'First recording · assistant while processing',screen:()=> <LiveRecording first={data.recordings.reading} assistant/>},
@@ -130,7 +138,9 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'search/error':{title:'Search · failed',screen:()=> <Search {...searchProps} results={null} error="Search could not finish. Try again."/>},
   'search/public':{title:'Search · public',screen:()=> <Search {...searchProps} readOnly/>},
   'search/more':{title:'Search · refine',screen:()=> <Search {...searchProps} results={{...searchResults,more:{library:true,people:false,tasks:false}}}/>},
-  task:{title:'Task · open',screen:()=> <Task {...taskProps}/>},
+  task:{title:'Task · open',screen:()=> <LiveTask/>},
+  'task/edit':{title:'Task · editing',screen:()=> <LiveTask editing/>},
+  'task/edit-failed':{title:'Task · changes could not save',screen:()=> <LiveTask editing editError="Your changes could not be saved. Try again."/>},
   'task/done':{title:'Task · done',screen:()=> <Task {...taskProps} task={{...taskExample,status:'done'}}/>},
   'task/public':{title:'Task · public',screen:()=> <Task {...taskProps} readOnly/>},
   'task/loading':{title:'Task · loading',screen:()=> <Task {...taskProps} task={null}/>},
@@ -282,6 +292,11 @@ function galleryHref(path: string, readOnly: boolean) {
   if (path === '/') return '#/welcome' + tail
   if (path.startsWith('/people/')) return '#/person' + tail
   if (path.startsWith('/recordings/')) return '#/recording' + tail
+  if (path.startsWith('/todos/')) {
+    if (readOnly) return '#/task/public'
+    return new URLSearchParams(path.split('?')[1]).has('edit') ? '#/task/edit' : '#/task'
+  }
+  if (path === '/todos?view=waiting') return '#/todos/waiting'
   return '#' + path + tail
 }
 

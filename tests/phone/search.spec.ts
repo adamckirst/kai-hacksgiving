@@ -26,8 +26,8 @@ test('public search stays read-only, including task details',async({page})=>{
 });
 
 
-test('a touch opens and focuses Search within the same tap; browser back and forward restore routes',async({browser})=>{
- const context=await browser.newContext({baseURL:'http://127.0.0.1:18520',viewport:{width:375,height:812},isMobile:true,hasTouch:true});
+test('a touch opens and focuses Search within the same tap; browser back and forward restore routes',async({browser,kai})=>{
+ const context=await browser.newContext({baseURL:kai.url,viewport:{width:375,height:812},isMobile:true,hasTouch:true});
  try{
   const page=await context.newPage();await page.goto('/people');await expect(page.getByRole('link',{name:'Search',exact:true})).toBeVisible();
   // The window bubble listener runs after the app's document listener, before the tap ends.

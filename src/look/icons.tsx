@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 /** KAI's own small icon set: 24 px, drawn with one rounded stroke. */
 const paths = {
+  more: <path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" />,
   trash: <path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7" />,
   paperplane: <path d="M3 10l18-7-7 18-3-8-8-3zM11 13L21 3" />,
   phonechat: <><path d="M20 11a8 8 0 01-8 8H8l-5 3 1.5-6A8 8 0 1120 11z"/><path d="M8 7l2 2-1 1c1 2 2 3 4 4l1-1 2 2c-2 3-7-1-9-5z"/></>,
