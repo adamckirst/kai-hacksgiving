@@ -1,4 +1,5 @@
 import {audioFileError} from '../../audio-file'
+import {usePersonalInstance} from '../ui'
 import {RECORDING_NOTICE} from './DemoInfo'
 import { useState } from 'react'
 import type { LinkedPerson, PersonChoice,RecordingType } from '../types'
@@ -41,7 +42,7 @@ export function Upload({ people, incoming, readOnly, presetPerson, busy, error, 
   onStart: (person: PersonChoice) => void
   onRetry: () => void
 }) {
-  const to=useHref()
+  const to=useHref(),personal=usePersonalInstance()
   const [guide,setGuide]=useState<UploadSource|null>(initialGuide ?? (initialSource==='files'?null:initialSource))
   const [file,setFile]=useState<File|null>(initialFile??null),[fileError,setFileError]=useState('')
   const attached=Boolean(incoming || file)
@@ -53,10 +54,10 @@ export function Upload({ people, incoming, readOnly, presetPerson, busy, error, 
   const [name,setName]=useState(''),[company,setCompany]=useState(''),[role,setRole]=useState('')
   const person:PersonChoice=recordingType!=='voice' ? {recording_type:recordingType,person_id:null}:selected==='new' ? {recording_type:recordingType,new_person:{id,name:name.trim(),company:company.trim(),role:role.trim()}} : {recording_type:recordingType,person_id:selected || null}
   const valid=Boolean(recordingType) && (recordingType!=='voice' || (selected==='new' ? Boolean(name.trim()):Boolean(selected)))
-  const dock=readOnly ? <WhatIsKai/> : loadError ? <Button variant="primary" wide onClick={onRetry}>Try again</Button> : !people ? <Button variant="primary" wide disabled>Opening…</Button> : exhausted ? <Button variant="primary" wide href={xPostUrl || '/home'}>{xPostUrl ? 'Show KAI some love':'Back to Home'}</Button> : attached ? <Button variant="primary" wide disabled={busy || !valid} onClick={()=>incoming?onStart(person):file&&onFiles([file],person)}>{busy ? 'Starting…' : recordingType==='multiple' ? 'Transcribe recording':'Let KAI read'}</Button> : undefined
+  const dock=readOnly ? <WhatIsKai/> : loadError ? <Button variant="primary" wide onClick={onRetry}>Try again</Button> : !people ? <Button variant="primary" wide disabled>Opening…</Button> : exhausted ? <Button variant="primary" wide href="/your-own-kai">Run your own KAI</Button> : attached ? <Button variant="primary" wide disabled={busy || !valid} onClick={()=>incoming?onStart(person):file&&onFiles([file],person)}>{busy ? 'Starting…' : recordingType==='multiple' ? 'Transcribe recording':'Let KAI read'}</Button> : undefined
   return <PushedPage back="/home" backLabel="Back to Home" readOnly={readOnly} dock={dock}>
     <header className="px-1"><h1 className="text-[30px]/9 font-extrabold tracking-tight">Add recordings</h1>{attached && <p className="mt-2 text-base/7 font-medium text-zinc-600">Tell KAI whose words these are.</p>}</header>
-    {readOnly ? <Card className="p-5 text-base/7 font-medium text-zinc-600">Open your own copy to add recordings.</Card> : loadError ? <Notice tone="error">{loadError}</Notice> : !people ? <Notice>Opening your upload…</Notice> : exhausted ? <Card className="space-y-3 p-5"><h2 className="text-xl font-extrabold">Your trial time is complete</h2><p className="text-base/7 text-zinc-600">You’ve used your recording time. Your people, tasks and past recordings are still here.</p></Card> : <>
+    {readOnly ? <Card className="p-5 text-base/7 font-medium text-zinc-600">Open your own copy to add recordings.</Card> : loadError ? <Notice tone="error">{loadError}</Notice> : !people ? <Notice>Opening your upload…</Notice> : exhausted ? <Card className="space-y-3 p-5"><h2 className="text-xl font-extrabold">Your trial time is complete</h2><p className="text-base/7 text-zinc-600">You’ve used your recording time. Your people, tasks and past recordings are still here. Keep using KAI with your own Sprite and provider accounts.</p>{xPostUrl && <Button variant="quiet" href={xPostUrl}>Show KAI some love</Button>}</Card> : <>
       {!attached && <>
        <section className="rounded-[28px] border border-dashed border-violet-400 bg-violet-50/30 p-5 text-center">
         <span className="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-violet-100 text-violet-700"><Icon name="folder"/></span>
@@ -106,6 +107,6 @@ export function Upload({ people, incoming, readOnly, presetPerson, busy, error, 
       {fileError && <Notice tone="error">{fileError}</Notice>}
       {error && <Notice tone="error">{error}</Notice>}
     </>}
-    {!readOnly && <p className="px-1 text-base/7 text-zinc-500">{RECORDING_NOTICE}</p>}
+    {!readOnly && <p className="px-1 text-base/7 text-zinc-500">{personal?'Your recording is transcribed by AssemblyAI and read by Claude through your own connectors. Audio is deleted from KAI after transcription. You control notebook storage and deletion.':RECORDING_NOTICE}</p>}
   </PushedPage>
 }

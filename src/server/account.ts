@@ -26,7 +26,7 @@ export function cleanDeletedAudio(db:KaiDatabase,directory:string) {
 export function mountAccount(app:Express,db:KaiDatabase,options:{secureCookies?:boolean;audioDirectory:string;cancel:(workspace:string)=>void}) {
  const owner=(workspace:string)=>db.prepare("SELECT w.email,w.trial_ip FROM waitlist w JOIN workspaces n ON n.id=w.workspace_id WHERE w.workspace_id=? AND w.verified_at IS NOT NULL AND n.trial_verified=1 AND n.kind='judge'").get(workspace) as {email:string;trial_ip:string|null}|undefined;
  app.get('/api/account',(_req,res)=>{
-  const workspace=res.locals.workspace as string,account=owner(workspace);
+  const workspace=res.locals.workspace as string,account=db.prepare("SELECT o.email FROM notebook_owners o JOIN workspaces w ON w.id=o.workspace_id WHERE o.workspace_id=? AND o.verified_at IS NOT NULL AND w.trial_verified=1").get(workspace) as {email:string}|undefined;
   res.set('Cache-Control','no-store').json({signedIn:workspace!=='public',email:account?.email??null});
  });
  app.post('/api/account/delete',(req,res)=>{

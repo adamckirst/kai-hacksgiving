@@ -1,3 +1,7 @@
+import {SelfHostScreen} from './SelfHost';
+import {PersonalLoginScreen} from './PersonalLogin';
+import {PersonalWelcome,PersonalTerms} from './look/screens/Personal';
+import {InstanceProvider} from './look/ui';
 import {SettingsScreen} from './Settings';
 import {LoginScreen} from './Login';
 import {Terms} from './look/screens/Terms';
@@ -18,8 +22,9 @@ import {NotebookStatusProvider} from './look/ui';
 import { ConnectScreen } from './Connect';
 import { Operator,Waitlist } from './Waitlist';
 import {visiblePoll} from './visible-poll';
+const setupSecret=location.pathname==='/setup'?new URLSearchParams(location.hash.slice(1)).get('setup'):null;
 const downloadSecret=location.pathname==='/operator' ? new URLSearchParams(location.hash.slice(1)).get('download'):null;
-type Access = {kind:'public'|'judge';videoUrl:string|null;trialSeconds?:number|null;xPostUrl?:string|null};
+type Access = {personal?:boolean;kind:'public'|'judge';videoUrl:string|null;trialSeconds?:number|null;xPostUrl?:string|null};
 async function openAccess(): Promise<Access> {
   const secret = new URLSearchParams(location.hash.slice(1)).get('judge');
   if (location.hash) history.replaceState(null,'',location.pathname);
@@ -53,13 +58,21 @@ function App() {
     window.addEventListener('popstate',restoreRoute);
     return()=>{document.removeEventListener('click',openSearch);window.removeEventListener('popstate',restoreRoute)};
   },[access]);
-  if(route==='/terms')return <Terms fromHome={new URLSearchParams(location.search).get('from')==='home'}/>;
-  if(route==='/operator')return <Operator secret={downloadSecret}/>;
-  if(route==='/')return <Welcome access={access} failed={failed}/>;
+  if(route==='/terms' && access && !access.personal)return <Terms fromHome={new URLSearchParams(location.search).get('from')==='home'}/>;
+  if(route==='/operator' && access && !access.personal)return <Operator secret={downloadSecret}/>;
+  if(route==='/' && !access)return <Welcome access={access} failed={failed}/>;
   if(!access) {
     const page=route==='/login'?'Sign in':route.startsWith('/upload') ? 'Add recordings':route.startsWith('/recordings/') ? 'Recording':route.startsWith('/people/') ? 'Person':route==='/people' ? 'People':route==='/search' ? 'Search':route==='/todos' ? 'Tasks':route==='/library' ? 'Library':route==='/notifications' ? 'Notifications':route==='/settings' ? 'Settings':route==='/connect' ? 'Connections':'Home';
     return <Opening page={page} failed={failed} onRetry={()=>location.reload()}/>;
   }
+  return <InstanceProvider value={Boolean(access.personal)}><ResolvedApp access={access} route={route}/></InstanceProvider>;
+}
+function ResolvedApp({access,route}:{access:Access;route:string}) {
+  if(route==='/your-own-kai')return <SelfHostScreen/>;
+  if(route==='/terms' && access.personal)return <PersonalTerms/>;
+  if(route==='/setup')return <PersonalLoginScreen signedIn={access.kind==='judge'} setup setupSecret={setupSecret}/>;
+  if(route==='/')return access.personal?<PersonalWelcome signedIn={access.kind==='judge'}/>:<Welcome access={access}/>;
+  if(access.personal && (access.kind==='public' || route==='/login' || route==='/try'))return <PersonalLoginScreen signedIn={access.kind==='judge'}/>;
   if(route==='/login' || (access.kind==='public' && (route==='/upload' || /^\/(?:recordings|upload)\/[a-f0-9-]{36}$/.test(route))))return <LoginScreen signedIn={access.kind==='judge'}/>;
   return <Notebook access={access}/>;
 }

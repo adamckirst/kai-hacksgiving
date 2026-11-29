@@ -1,10 +1,10 @@
 import {Icon} from '../icons';
 import {useState} from 'react';
 import {Dialog,DialogTitle,DialogBody,DialogActions} from '../../catalyst/dialog';
-import {Button,Card,Notice,PushedPage,FOCUS,useHref} from '../ui';
+import {Button,Card,Notice,PushedPage,FOCUS,useHref,usePersonalInstance} from '../ui';
 export type AccountInfo={signedIn:boolean;email:string|null};
 export function Settings({account,busy=false,error='',onSignOut,onDelete,onRetry,initialChoice=null}:{account:AccountInfo|null;busy?:boolean;error?:string;onSignOut:(all:boolean)=>void;onDelete:()=>void;onRetry:()=>void;initialChoice?:'here'|'everywhere'|'delete'|null}) {
- const to=useHref();
+ const to=useHref(),personal=usePersonalInstance();
  const [choice,setChoice]=useState(initialChoice);
  return <PushedPage back="/home" backLabel="Back to Home" readOnly={account?.signedIn===false}>
   <span data-main-actions="0" hidden/>
@@ -16,7 +16,8 @@ export function Settings({account,busy=false,error='',onSignOut,onDelete,onRetry
    </>}
   </Card>
   <Card><a href={to("/connect")} aria-label="Connections" className={`${FOCUS} flex min-h-24 items-center gap-3 rounded-[28px] p-5`}><Icon name="link"/><span className="min-w-0 flex-1"><span className="block text-base font-bold">Connections</span><span className="block text-base/7 text-zinc-500">Phone sharing and assistant access</span></span><Icon name="right"/></a></Card>
-  {account?.email && <div className="pt-3 text-center"><Button variant="dangerQuiet" icon="trash" onClick={()=>setChoice('delete')}>Delete my account</Button></div>}
+  {!personal && <section className="space-y-3 rounded-[28px] border border-dashed border-violet-300 p-5"><h2 className="text-xl font-extrabold">Your own KAI</h2><p className="text-base/7 text-zinc-600">Keep your recordings useful beyond the demo. Set up a fresh KAI on your own Sprite with your coding agent and provider accounts.</p><Button variant="quiet" href="/your-own-kai">Run your own KAI</Button></section>}
+  {!personal && account?.email && <div className="pt-3 text-center"><Button variant="dangerQuiet" icon="trash" onClick={()=>setChoice('delete')}>Delete my account</Button></div>}
   {error && !choice && account && <Notice tone="error">{error}</Notice>}
   <Dialog open={Boolean(choice)} onClose={()=>{if(!busy)setChoice(null)}} className="!rounded-[28px]">
    <DialogTitle className="!text-xl !font-extrabold">{choice==='delete'?'Delete your account?':choice==='everywhere'?'Sign out everywhere?':'Sign out of this browser?'}</DialogTitle>

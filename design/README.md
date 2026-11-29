@@ -252,3 +252,5 @@ into the iPhone 14 Pro's 393 × 660 browser viewport, with both actions visible.
 Video and error states can scroll so their content remains readable.
 The [iPhone 14 Pro reference](shots/welcome-iphone-14-pro.png) is captured in
 WebKit at 393 × 660; Chromium passes at that size and 393 × 852 as well.
+
+Personal KAI uses its owner’s accounts, costs and retention. The gallery includes private first-owner setup, email recovery, personal terms and empty notebook states. Shared-demo Settings places the transparent dashed Your own KAI card above Delete my account; exhausted Home and Upload lead to the same copy/download guide. No private provider keys are collected by the demo.

@@ -127,11 +127,24 @@ The live demo is deployed to the existing `kai` Sprite. See the
 [operator guide](docs/operations.md) for deployment, health and diagnostics.
 Those commands target the shared contest demo; they are not a personal installer.
 
-The personal-instance installer and coding-agent setup guide are being prepared
-in [PR #38](https://github.com/adamckirst/kai-hacksgiving/pull/38). They are
-**not released on main** and still need a separate real-instance installation
-check. A personal instance starts fresh; no demo notebook transfer is included.
-Do not treat that unmerged branch as a verified one-click install.
+[SELF_HOST.md](SELF_HOST.md) contains instructions to paste into your coding
+agent. Open **Settings → Run your own KAI**, or use the same action when your
+trial time runs out, to copy or download them. Your agent guides you through
+your own Sprite and AssemblyAI, Claude and Resend connectors, then installs
+this code. Keys stay in your connectors, never in the shared demo.
+
+A personal instance starts with one empty notebook. A private setup link and
+email verification establish its sole owner; public trial signup is disabled.
+No demo notebook transfer is included. You manage costs, backups and deletion;
+the shared demo's 30-minute allowance and deletion date do not apply. Existing
+file, queue, daily processing and email bounds still apply.
+
+The installer is `scripts/deploy-personal.sh ORG SPRITE COMMIT HTTPS_ORIGIN
+FROM_ADDRESS`. Follow the guide's private-output handling before running it.
+Automated and isolated Sprite checks use invented data and fake providers.
+**A separate real installation has not been tested yet.** Copal approved
+merging first and doing that check after the video; this is not a verified
+one-click installation or a promise of free hosting.
 
 The video remains on hold at the operator's request. Current release evidence
 and remaining manual checks are in [judge readiness](docs/judge-readiness.md).

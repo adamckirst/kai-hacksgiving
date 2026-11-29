@@ -72,6 +72,10 @@ export function openDatabase(path:string|Buffer = ':memory:') {
     CREATE TABLE IF NOT EXISTS browser_sessions (
       digest TEXT PRIMARY KEY, workspace_id TEXT NOT NULL REFERENCES workspaces(id), expires_at INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS personal_instance (
+      singleton INTEGER PRIMARY KEY CHECK(singleton=1), workspace_id TEXT NOT NULL UNIQUE REFERENCES workspaces(id),
+      setup_hash TEXT, email TEXT UNIQUE, verified_at TEXT, terms_version TEXT, terms_accepted_at TEXT
+    );
     CREATE TABLE IF NOT EXISTS waitlist (email TEXT PRIMARY KEY, created_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS deleted_trial_grants (email_hash TEXT PRIMARY KEY, ip_hash TEXT UNIQUE);
     CREATE TABLE IF NOT EXISTS deleted_usage (day TEXT PRIMARY KEY, readings INTEGER NOT NULL DEFAULT 0, recordings INTEGER NOT NULL DEFAULT 0);
@@ -145,6 +149,9 @@ export function openDatabase(path:string|Buffer = ':memory:') {
     CREATE INDEX IF NOT EXISTS notes_by_person ON notes(workspace_id,person_id);
   `);
   })();
+  db.exec(`CREATE VIEW IF NOT EXISTS notebook_owners AS
+    SELECT email,workspace_id,verified_at FROM waitlist WHERE verified_at IS NOT NULL
+    UNION ALL SELECT email,workspace_id,verified_at FROM personal_instance WHERE verified_at IS NOT NULL`);
   return db;
 }
 export type KaiDatabase = ReturnType<typeof openDatabase>;

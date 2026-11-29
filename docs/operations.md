@@ -1,8 +1,9 @@
 # Operating the shared KAI demo
 
 These commands are for the existing contest Sprite `kai`. They do not create
-an account, Sprite, connector or key. Personal-instance installation is still
-pending in [PR #38](https://github.com/adamckirst/kai-hacksgiving/pull/38).
+an account, Sprite, connector or key. Personal-instance installation uses the separate [setup guide](../SELF_HOST.md).
+Its real-installation check is deferred until after the video by Copal;
+shared-demo deployment commands below must not be used for a personal instance.
 
 ## Configuration
 

@@ -1,9 +1,13 @@
+import {usePersonalInstance} from './look/ui';
 import {TrialPopup} from './look/screens/TrialPopup';
 import {useEmailEntry} from './EmailEntry';
 import { Trial } from './look/screens/Trial';
 import { useEffect,useState } from 'react';
 import { Waitlist as WaitlistView,Operator as OperatorView } from './look/screens/Waitlist';
 export function Waitlist({trial=false}:{trial?:boolean}) {
+ const personal=usePersonalInstance();return personal?null:<SharedWaitlist trial={trial}/>;
+}
+function SharedWaitlist({trial=false}:{trial?:boolean}) {
   const entry=useEmailEntry();
   const [trialOpen,setTrialOpen]=useState(false);
   const [ready,setReady]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[error,setError]=useState(''),[post,setPost]=useState<string|null>(null);

@@ -33,7 +33,7 @@ The sweep PR records its own check and deployment results separately.
 |---|---|---|
 | Latest real processing timings | Not run | Share a short invented recording; aggregate stage timings can then be read without its content. Historical benchmarks are not current-build evidence. |
 | External assistant connection | Not confirmed in this sweep | Use Settings → Connections in your private notebook, connect the chosen client, then ask about an accepted task. Share only whether it worked. SDK tests are separate evidence. |
-| Self-hosting and Settings entry | Unreleased | PR #38 remains open. Its separate real-instance install is not run; its branch needs integration with newer main. The transparent quiet-card choice is approved but remains a prototype. |
+| Self-hosting and Settings entry | Real installation not run | Settings and exhausted trial screens offer the copy/download guide. Copal approved merging PR #38 before this operator check, to be performed after the video. Automated fixtures do not prove a real install. |
 | Video | On hold by request | Approve recording only when you want to proceed. No video is represented as available. |
 | Launch post | Not supplied | Publish the short demo and provide only the public post URL. |
 | Submission | Not confirmed | Submit the code, public demo URL and short description through the official contest form. Use the same public demo URL in the launch post; no private judge invitation is needed. |
