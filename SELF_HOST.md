@@ -86,7 +86,3 @@ Tell me how to check Fly/provider usage, close KAI tabs when idle, keep original
 ## Done and reporting
 
 Finish with the public repository/commit, the non-secret app origin and status, checks actually observed, and my remaining actions. Separate a successful fake-provider fixture from a real installation or recording test. Report Skipped, Failed and Still unknown. Never claim setup is complete before I confirm the owner email, notebook recovery and recording flow.
-
-Target: a coding agent with a local terminal. Optimized for installing reviewed KAI code with human-controlled accounts, spending and credentials.
-
-This prompt is for an agentic tool with real system access. Review the scope locks, forbidden actions, and stop conditions before pasting. Confirm file paths, directories, and permissions match the actual project.
