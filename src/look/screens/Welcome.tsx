@@ -9,9 +9,9 @@ import { Icon } from '../icons'
 export function Welcome({ access, failed }: { access: Access | null; failed?: boolean }) {
   const opening = !access && !failed
   return (
-    <div className="mx-auto flex min-h-dvh max-w-[560px] flex-col px-5 pt-4 pb-3">
-      <span className="text-xl font-extrabold tracking-tight text-violet-700">KAI</span>
-      <main className="flex flex-1 flex-col justify-center pt-5">
+    <div className="relative mx-auto flex min-h-dvh max-w-[560px] flex-col px-5 pt-4 pb-3">
+      <span className="absolute top-4 right-5 text-xl font-extrabold tracking-tight text-violet-700">KAI</span>
+      <main className="flex flex-1 flex-col justify-center">
         <h1 className="welcome-headline text-[36px]/[1.1] font-extrabold tracking-tight" aria-label="Record. Forget, crossed out. Act.">
           <span className="welcome-record" aria-hidden="true">Record</span>
           <svg className="welcome-arrow" viewBox="0 0 30 35" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -27,11 +27,11 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
             <span className="welcome-act text-violet-700">{'Act.'.split('').map((letter, index) => <span key={index}>{letter}</span>)}</span>
           </span>
         </h1>
-        <p className="mt-5 text-base/6 font-medium text-zinc-600">
+        <p className="mt-7 text-base/6 font-medium text-zinc-600">
           Share a recording. KAI brings the people, ideas and next steps together, so you can keep what matters and act on it.
         </p>
 
-        <ul className="mt-7 space-y-2">
+        <ul className="mt-9 space-y-2">
           {(
             [
               ['mic', 'Voice memos, WhatsApp notes and meetings'],
@@ -55,7 +55,7 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
           </section>
         )}
 
-        <div className="mt-8 space-y-2">
+        <div className="mt-10 space-y-4">
           {failed && <Notice tone="error">This link could not be opened. Ask for a new link, or look around the demo.</Notice>}
           {opening ? (
             <Button variant="primary" wide disabled>

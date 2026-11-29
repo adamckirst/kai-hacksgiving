@@ -246,7 +246,10 @@ tab/pushed page footers, the browser title and the terms page/dialog bylines;
 the terms date stays.
 
 Welcome uses a 36 px Manrope heading, 55 px Mogra correction and 16 px body
-text. Separate 20/28/32 px gaps divide the explanation, features and actions.
+text. Separate 28/36/40 px gaps divide the explanation, features and actions.
+The action area has 16 px between each notice, button and explanation; the
+three feature rows keep their 8 px gaps. KAI sits at the top right alongside
+the headline to preserve the single-screen fit with this extra whitespace.
 Smaller feature icons and trimmed outer padding fit the public first screen
 into the iPhone 14 Pro's 393 × 660 browser viewport, with both actions visible.
 Video and error states can scroll so their content remains readable.
