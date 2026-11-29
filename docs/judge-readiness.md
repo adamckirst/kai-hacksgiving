@@ -36,7 +36,7 @@ The sweep PR records its own check and deployment results separately.
 | Self-hosting and Settings entry | Unreleased | PR #38 remains open. Its separate real-instance install is not run; its branch needs integration with newer main. The transparent quiet-card choice is approved but remains a prototype. |
 | Video | On hold by request | Approve recording only when you want to proceed. No video is represented as available. |
 | Launch post | Not supplied | Publish the short demo and provide only the public post URL. |
-| Submission | Not confirmed | Submit the code, demo and short description through the official contest form; keep any private invitation out of the public post/repository. |
+| Submission | Not confirmed | Submit the code, public demo URL and short description through the official contest form. Use the same public demo URL in the launch post; no private judge invitation is needed. |
 
 The [official Hacksgiving page](https://fly.io/hacksgiving/), checked during
 this sweep, says entries must run on a Sprite, use at least one connector,

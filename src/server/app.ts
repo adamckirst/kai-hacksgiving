@@ -56,6 +56,9 @@ export function createApp(db: KaiDatabase, options: AppOptions = {}) {
   });
   mountAccount(app,db,{secureCookies:options.secureCookies,audioDirectory:options.audioDirectory ?? '.data/audio',cancel:queue.cancel});
   app.post('/api/access/start',(req,res) => {
+    // Invitation access is only available to explicitly configured test fixtures.
+    // The application entry point never supplies a judge secret.
+    if (!options.judgeSecret) {res.status(410).json({error:'Use the public demo to browse or verify your email.'});return;}
     if (!options.judgeSecret || typeof req.body?.secret !== 'string' || !equalSecret(req.body.secret,options.judgeSecret)) {res.status(403).json({error:'This link could not be opened.'});return;}
     if (res.locals.workspace === 'public') {
       const judge = createJudge(db);

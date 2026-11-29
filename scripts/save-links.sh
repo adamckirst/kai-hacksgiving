@@ -14,11 +14,11 @@ try {
   if(url.protocol!=='https:' || !/^kai-[a-z0-9-]+\.sprites\.app$/.test(url.hostname) || url.username || url.password || url.port || url.search || url.hash || url.pathname!=='/')throw new Error();
   db=new Database('/home/sprite/kai-state/kai.sqlite');
   const links=db.transaction(()=> {
-    const row=db.prepare("SELECT mcp_token,upload_token FROM workspaces WHERE id='public'").get();
-    if(!row?.mcp_token)throw new Error();
+    const row=db.prepare("SELECT upload_token FROM workspaces WHERE id='public'").get();
+    if(!row)throw new Error();
     const download=row.upload_token ?? randomBytes(32).toString('hex');
     if(!row.upload_token)db.prepare("UPDATE workspaces SET upload_token=? WHERE id='public'").run(download);
-    return `Judge: ${url.origin}/#judge=${row.mcp_token}\nDownload: ${url.origin}/operator#download=${download}\n`;
+    return `Demo: ${url.origin}/\nDownload: ${url.origin}/operator#download=${download}\n`;
   })();
   process.stdout.write(links);
 }catch{process.stderr.write('Private links could not be saved.\n');process.exitCode=1;}

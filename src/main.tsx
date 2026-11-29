@@ -26,7 +26,7 @@ async function openAccess(): Promise<Access> {
   if (location.hash) history.replaceState(null,'',location.pathname);
   if (secret) {
     const response = await fetch('/api/access/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret})});
-    if (!response.ok) throw new Error('This link could not be opened.');
+    if (!response.ok && response.status !== 410) throw new Error('This link could not be opened.');
   }
   const response = await fetch('/api/access');
   if (!response.ok) throw new Error();
