@@ -257,3 +257,10 @@ The [iPhone 14 Pro reference](shots/welcome-iphone-14-pro.png) is captured in
 WebKit at 393 × 660; Chromium passes at that size and 393 × 852 as well.
 
 Personal KAI uses its owner’s accounts, costs and retention. The gallery includes private first-owner setup, email recovery, personal terms and empty notebook states. Shared-demo Settings places the transparent dashed Your own KAI card above Delete my account; exhausted Home and Upload lead to the same copy/download guide. No private provider keys are collected by the demo.
+
+Welcome puts “See the builder's confession” in a native, initially collapsed
+disclosure after the actions when a video is configured. The portrait player
+uses inline controls, no autoplay or preload, and pauses when the disclosure
+closes. The full frame remains visible. The closed and expanded states have
+gallery references; the extra row can scroll on shorter browser viewports.
+The MP4 stays outside Git in the Sprite's existing video storage.

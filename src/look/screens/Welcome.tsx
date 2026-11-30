@@ -1,5 +1,5 @@
 import type { Access } from '../types'
-import { Button, CARD, Notice } from '../ui'
+import { Button, CARD, FOCUS, Notice } from '../ui'
 import { Icon } from '../icons'
 
 /**
@@ -48,13 +48,6 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
           ))}
         </ul>
 
-        {access?.videoUrl && (
-          <section className="mt-8">
-            <h2 className="mb-2 px-1 text-base font-extrabold text-zinc-500">See the demo</h2>
-            <video controls preload="metadata" src={access.videoUrl} aria-label="See the demo" className={`${CARD} aspect-video w-full bg-zinc-900 object-cover`} />
-          </section>
-        )}
-
         <div className="mt-10 space-y-4">
           {failed && <Notice tone="error">This link could not be opened. Ask for a new link, or look around the demo.</Notice>}
           {opening ? (
@@ -72,6 +65,14 @@ export function Welcome({ access, failed }: { access: Access | null; failed?: bo
             <Button variant="quiet" wide href="/home">Look around</Button>
           </>}
         </div>
+        {access?.videoUrl && (
+          <details className="mt-4" onToggle={event => {
+            if (!event.currentTarget.open) event.currentTarget.querySelector('video')?.pause()
+          }}>
+            <summary className={`${FOCUS} min-h-11 cursor-pointer rounded-xl py-3 text-center text-base font-medium text-zinc-600`}>See the builder's confession</summary>
+            <video controls playsInline preload="none" src={access.videoUrl} aria-label="The builder's confession" className={`${CARD} mx-auto mt-4 aspect-[9/16] max-h-[70dvh] w-full bg-zinc-900 object-contain`} />
+          </details>
+        )}
       </main>
     </div>
   )
