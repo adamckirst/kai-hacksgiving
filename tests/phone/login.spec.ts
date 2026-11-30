@@ -32,7 +32,7 @@ for(const mode of ['before','after','resend'] as const)test(`verification recove
  const judge=createJudge(kai.db,false),email=randomUUID()+'@example.invalid';
  kai.db.prepare('UPDATE workspaces SET trial_seconds=0,trial_verified=1 WHERE id=?').run(judge.id);
  kai.db.prepare('INSERT INTO waitlist(email,created_at,workspace_id,verified_at,terms_version,terms_accepted_at) VALUES (?,?,?,?,?,?)').run(email,'2026-11-27',judge.id,'2026-11-27',TERMS_VERSION,'2026-11-27');
- await page.setExtraHTTPHeaders({'Sprite-Client-IP':'192.0.2.193'});await page.goto('/try');
+ await page.setExtraHTTPHeaders({'Sprite-Client-IP':`198.51.100.${mode==='before'?201:mode==='after'?202:203}`});await page.goto('/try');
  await page.getByLabel('Email',{exact:true}).fill(email);await page.getByRole('button',{name:'Send verification code'}).click();
  await expect(page.getByRole('button',{name:'Verify email',exact:true})).toBeEnabled();await page.getByLabel('Verification code').fill(kai.codes.get(email)!);
  await page.route('**/api/entry/verify',async route=>{
