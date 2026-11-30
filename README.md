@@ -52,6 +52,20 @@ Paste [the setup guide](SELF_HOST.md) into your coding agent. It walks you
 through your own Sprite and connectors. A personal instance starts fresh;
 you manage its costs and data. **A separate real installation has not yet been tested.**
 
+## What's next
+
+I plan to keep developing KAI beyond this demo:
+
+- **Spaces** to organize knowledge by project or area of life.
+- **A mobile app** to make recording and sharing easier.
+- **Documents and text entries** alongside recordings.
+- **Self-hosted databases** for more control over where your knowledge lives.
+- **MCP edit access** so your assistant can update your notebook with your permission.
+- **Integrations with AI recorders, to-do and CRM apps** to connect that knowledge
+  with the tools you already use.
+
+These are future plans, not features of the current demo.
+
 [Build plan](PRD.md) · [Development workflow](AGENTS.md) ·
 [Operations](docs/operations.md) · [Release checks](docs/judge-readiness.md)
 
