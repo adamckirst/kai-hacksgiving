@@ -1,4 +1,4 @@
-# KAI, by Kopal
+# KAI
 
 **The recordings you never replayed, put to work.**
 
