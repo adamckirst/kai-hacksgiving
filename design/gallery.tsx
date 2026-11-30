@@ -189,6 +189,7 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'personal/connect':{title:'Personal KAI · connections',screen:()=> <InstanceProvider value><Connect connection={data.connection} readOnly={false} onCopy={nothing}/></InstanceProvider>},
   'personal/settings':{title:'Personal KAI · Settings',screen:()=> <InstanceProvider value><Settings account={{signedIn:true,email:'owner@example.invalid'}} onSignOut={nothing} onDelete={nothing} onRetry={nothing}/></InstanceProvider>},
   'try/code': {title:'Trial · verification code',screen:()=> <Trial stage="code" onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing}/>},
+  'try/response-error': {title:'Trial · response interrupted',screen:()=> <Trial stage="code" error="KAI could not confirm the response. Please try again." onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing}/>},
   'try/code-error': {title:'Trial · wrong code',screen:()=> <Trial stage="code" error='Check the code and try again.' onRequest={nothing} onAgree={nothing} onVerify={nothing} onResend={nothing}/>},
   try: {title:'Trial · join',screen:()=> <Trial stage="email" onRequest={nothing} onAgree={nothing}/>},
   'try/busy': {title:'Trial · opening',screen:()=> <Trial stage="email" busy onRequest={nothing} onAgree={nothing}/>},
