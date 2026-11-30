@@ -46,25 +46,6 @@ The public notebook uses made-up data. Your trial notebook is private. Audio is
 deleted after transcription, and demo data is scheduled for deletion on
 **8 December**. See the [terms and privacy notice](https://kai-b6whz.sprites.app/terms).
 
-## Run locally
-
-Requires Node 24+, npm and FFmpeg.
-
-```sh
-npm ci
-PLAYWRIGHT_BROWSERS_PATH=.playwright npx playwright install chromium
-npm run check
-npm run build
-npm start
-```
-
-Open `http://127.0.0.1:18500`. Local mode uses an in-memory database and fake
-providers, with no paid calls. It supports browsing; email signup needs a
-configured sender. Data resets on restart. Playwright may require additional
-system libraries, as its installer explains.
-
-`npm run check` runs types, unit/API tests, a build and phone browser tests.
-
 ## Run your own KAI
 
 Paste [the setup guide](SELF_HOST.md) into your coding agent. It walks you
