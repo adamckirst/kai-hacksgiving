@@ -20,7 +20,7 @@ export function persistentJudgeSecret(db:KaiDatabase) {
     return secret;
   })();
 }
-// The public copy cannot upload. Its unused upload field holds only Copal's
+// The public copy cannot upload. Its unused upload field holds only the operator's
 // download secret; sharing lookups always require kind='judge'.
 export function persistentDownloadSecret(db:KaiDatabase) {
   return db.transaction(()=> {

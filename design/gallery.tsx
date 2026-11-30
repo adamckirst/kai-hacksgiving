@@ -301,7 +301,7 @@ const STATES: Record<string, { title: string; screen: () => ReactNode }> = {
   'upload/telegram': {title:'Upload · Telegram guidance',screen:()=> <Upload people={data.people} readOnly={false} initialSource="telegram" shortcutReady onFiles={nothing} onStart={nothing} onRetry={nothing}/>},
   'connect/public': { title: 'Connect · read-only', screen: () => <Connect connection={null} readOnly due="overdue" onCopy={nothing} /> },
   waitlist: { title: 'The waitlist card · signed up', screen: () => <Home {...homeProps} readOnly waitlist={<DemoWaitlist saved />} /> },
-  operator: { title: 'Copal’s download page', screen: () => <Operator count={12} onDownload={nothing} /> },
+  operator: { title: 'Operator download page', screen: () => <Operator count={12} onDownload={nothing} /> },
 }
 
 /** The app's paths, as the gallery's addresses. A read-only state stays read-only. */

@@ -7,9 +7,13 @@ value in the first minute) and **usability** (phone first, plain words, one
 obvious action per screen). When two ways both satisfy the PRD, take the
 one that ships sooner.
 
-Copal is the operator. He reads on an iPhone and gives about an hour a day.
-He decides product questions; you decide technical ones and say what you
-chose in one line.
+The maintainer decides product questions; you decide technical ones and
+explain the choice briefly. The instance owner controls accounts, hosting,
+provider access and spending.
+
+For a personal installation, follow [`SELF_HOST.md`](SELF_HOST.md). The
+contest build workflow below governs maintenance of the shared demo; it
+does not require self-hosters to use this model, machine or demo Sprite.
 
 ## Model
 
@@ -33,12 +37,12 @@ Codex on `gpt-6-astra` at reasoning effort `high`. Not `gpt-6.2-astra`.
 4. Push and open the PR with the body below.
 5. Run the review loop until it reports zero blockers.
 6. Merge with `gh pr merge <pr> --squash --delete-branch`, deploy `main`,
-   confirm `/healthz` reports the merged commit, report to Copal, and start
+   confirm `/healthz` reports the merged commit, report to the operator, and start
    the next step.
 
 After step 12 is merged and deployed, stop and report. Stretch steps start
-only on Copal's word. Cutting scope (PRD §11's cut order) is Copal's
-decision: when a step is running a day late, tell him and name the next cut.
+only on the operator's word. Cutting scope (PRD §11's cut order) is the operator's
+decision: when a step is running a day late, tell them and name the next cut.
 
 ### PR body
 
@@ -64,12 +68,12 @@ has nothing.
 A check you did not run is `not run`, with the reason. Never write `passed`
 for a check you did not watch pass on this head.
 
-### When a check needs a step of Copal's
+### When a check needs operator action
 
-Sprite checks need Copal's steps in PRD §9. If one is not done: tell him
+Sprite checks need the operator's steps in PRD §9. If one is not done: tell them
 the exact step, in the PRD's words; leave the PR open with the check as
 `not run`; branch the next step from this PR's branch and keep building.
-Come back, run the check and finish the loop when his step is done.
+Come back, run the check and finish the loop when their step is done.
 
 ## The review loop
 
@@ -90,7 +94,7 @@ runs `npm run check` itself, and posts the review as a PR comment ending in
 |---|---|---|
 | 0 | `Blockers: 0` | Merge (step 6). |
 | 1 | One or more blockers | Fix each with the smallest change, push, update the PR body, run it again. No limit on rounds. |
-| 2 | No review came back | Read what it printed. Sandboxed: run it again unsandboxed. Otherwise run it once more. After two in a row, stop and tell Copal what it printed. |
+| 2 | No review came back | Read what it printed. Sandboxed: run it again unsandboxed. Otherwise run it once more. After two in a row, stop and tell the operator what it printed. |
 
 Merge only when the newest review comment says `Blockers: 0` and names the
 PR's current head. If you think a blocker is wrong, do not work around it:
@@ -104,7 +108,7 @@ The full text is PRD §10. What they mean for your actions:
 
 - **New code only.** Everything here is written this week. Never open,
   read or copy from `~/kosmos-ai`, any other repository on this machine, or
-  Kopal's design reference. Libraries from npm are fine.
+  the maintainer's design reference. Libraries from npm are fine.
 - **Catalyst.** Unzip only `catalyst-ui-kit/typescript/` from
   `~/tailscale-inbox/catalyst-ui-kit.zip` into `src/catalyst/`, unchanged.
   Open nothing else in that folder. Style KAI by composing those
@@ -115,13 +119,13 @@ The full text is PRD §10. What they mean for your actions:
 - **Real data stays on the Sprite.** Never print or read a judge's
   recording, its words, or a waitlist address. Report counts only.
 - **Secrets.** No key, token or password in a file, commit, PR, log or
-  this thread. The judge link and Copal's download link are secrets too:
-  write them to `~/kai-links.txt` on kosmoslab (mode 600) with a command
-  whose output you redirect and never see, and tell Copal the file is ready.
-- **Copal's steps stay Copal's.** Never create or delete a Sprite, a
+  this thread. The judge link and the operator's download link are secrets too:
+  write them to `~/kai-links.txt` on the local machine (mode 600) with a command
+  whose output you redirect and never see, and tell the operator the file is ready.
+- **Operator-managed resources.** Never create or delete a Sprite, a
   connector, a key or an account, never enter payment details, and never
-  spend money. Make the Sprite's URL public only after Copal writes "make
-  the Sprite's URL public". When you need a step of his, tell him exactly
+  spend money. Make the Sprite's URL public only after the operator writes "make
+  the Sprite's URL public". When you need an operator action, tell them exactly
   what to click or type, and when.
 - **KAI proposes; the person decides.** KAI never sends anything and never
   acts outside the app. Copy credits what the AI does to "KAI" and follows
@@ -131,24 +135,24 @@ The full text is PRD §10. What they mean for your actions:
 - **This machine runs live services.** Bind a dev server to `127.0.0.1` on
   a port from 18500 up, and stop it when the check is done. Change nothing
   outside this repository and the Sprite `kai`.
-- **The plan and the referee change only on Copal's words.** `PRD.md`,
+- **The plan and the referee change only on the operator's words.** `PRD.md`,
   `AGENTS.md`, `scripts/review-pr.sh` and `scripts/review-prompt.md` are
-  edited only when he asks, with his words quoted in the PR body.
+  edited only when the maintainer asks, with their words quoted in the PR body.
 
 ## The look
 
-`design/` holds every screen of KAI as Copal wants it to look, on made-up
+`design/` holds every screen of KAI as the operator wants it to look, on made-up
 data. Start with `design/README.md` and the pictures in `design/shots/`.
 The app's screens are built to it: the same pieces, the same words, the
-same one action per screen. The look changes only on Copal's words. When
+same one action per screen. The look changes only on the operator's words. When
 the app needs a state the gallery does not draw, add it to the gallery in
 the same pull request.
 
-## Reports to Copal
+## Status reports
 
 After each merge, and whenever you stop, write at most ten short lines in
-plain words: the step and its PR link; what he can open on his phone and
-what to try; his next step from PRD §9, exactly as he should do it. End
+plain words: the step and its PR link; what the reader can open on their phone and
+what to try; their next step from PRD §9, exactly as they should do it. End
 every report with these three lines, each `none` when empty:
 
 ```
@@ -160,9 +164,9 @@ Still unknown: <what nobody has checked yet>
 ## When you are stuck
 
 - A PRD line that cannot be built as written, or two that disagree: stop
-  that step, quote both lines, give your recommendation, and ask Copal one
+  that step, quote both lines, give your recommendation, and ask the operator one
   question. Keep working on anything that does not depend on the answer.
 - A connector that does not answer from the Sprite: PRD §11 names the
-  fallback. Switching provider needs Copal, because the connector is his.
+  fallback. Switching provider needs the operator, because they control the connector.
 - A command that fails twice the same way: read its log before a third
   try. Never loop on it.

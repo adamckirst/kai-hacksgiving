@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-[[ $# -eq 1 && -f "$1" ]] || { printf '%s\n' 'Usage: scripts/upload-demo.sh <Copal-invented-demo-video>' >&2; exit 2; }
+[[ $# -eq 1 && -f "$1" ]] || { printf '%s\n' 'Usage: scripts/upload-demo.sh <demo-video-file>' >&2; exit 2; }
 command -v sprite >/dev/null
 command -v ffmpeg >/dev/null
 mkdir -p .data

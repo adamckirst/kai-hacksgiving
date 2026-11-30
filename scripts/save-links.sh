@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-# Run only after Copal authorizes making kai's URL public. Never print the links.
+# Run only after the operator authorizes making kai's URL public. Never print the links.
 if [[ $# -ne 1 ]]; then
   printf '%s\n' 'Usage: scripts/save-links.sh <public Sprite URL>' >&2
   exit 2

@@ -8,8 +8,8 @@ respective owners; KAI is not affiliated with these apps.
 - Telegram SVG: Logo.svg, unchanged from the logo archive linked by
   https://telegram.org/tour/screenshots.
 - Messages PNG: https://support.apple.com/content/dam/edam/applecare/images/en_US/psp/psp_heroes/mini-hero-messages-app.png
-  (Apple's Messages support page). Copal approved the official PNG where
-  an official SVG was unavailable.
+  (Apple's Messages support page). The official PNG is used because an
+  official SVG was unavailable.
 
 The files are served locally; opening KAI does not contact these hosts.
 

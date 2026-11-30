@@ -1,12 +1,11 @@
 # The look of KAI
 
-Every screen of KAI as Copal wants it to look, in every state worth drawing,
+KAI’s screen and state reference,
 on made-up data. It is the reference the app's screens are built to. Nothing
 here calls the server.
 
-Written on 25 November 2026 for KAI. It follows the look of Copal's Kopal
-design (the font, the colours, the shapes of cards and bars); no file was
-copied from it.
+Written on 25 November 2026 for KAI, with Manrope, violet accents and rounded
+cards. The implementation is original; no external design files were copied.
 
 ## See it
 
@@ -66,7 +65,7 @@ The dock at the foot of the screen holds it, except where noted.
 |---|---|---|
 | Welcome | "Try it yourself", in the page | "Try it yourself", with a quiet "Look around" |
 | Home, People, To-dos | "Add recordings": opens App shelf, then Files and the recording type | "Try it yourself", to trial signup |
-| Recording | "Accept all · n"; "Try again" when it failed; no main action when all is decided (Copal’s request). Hidden while a suggestion is edited: "Save and accept" is then the one | "Back to Home" |
+| Recording | "Accept all · n"; "Try again" when it failed; no main action when all is decided. Hidden while a suggestion is edited: "Save and accept" is then the one | "Back to Home" |
 | Person | "Review suggestions" when some wait; otherwise "Add recordings" | "Back to People" |
 | Upload | "Choose audio file" in the Files card, then "Let KAI read" or "Transcribe recording" after the type choice; the same choice for shared audio | "Try it yourself" |
 | Settings | No violet main action; outlined Sign out, plain Sign out everywhere, red Delete my account | Quiet Sign in |
@@ -85,7 +84,7 @@ Each is optional in `types.ts`, and the screen is whole without it.
 
 - People: "Everyone else" leaves out the people already under "Needs you".
 - Editing a suggestion is a sheet from the foot of the phone (the kit's `Dialog`).
-- The words on Welcome are new. They are Copal's to change.
+- The words on Welcome are new. They are the operator's to change.
 
 ## Rules of the look
 
@@ -95,7 +94,7 @@ Each is optional in `types.ts`, and the screen is whole without it.
   uppercase labels and icon-only buttons do not belong here.
 - One filled violet button per screen (`variant="primary"`). Everything else
   is `soft`, `quiet` or `outline`.
-- The look changes on Copal's words. When the app needs a state that is not
+- The look changes on the operator's words. When the app needs a state that is not
   drawn, add it to `gallery.tsx` in the same pull request.
 
 The public header says “Read-only demo”; private copies show only KAI and the settings button.
@@ -116,7 +115,7 @@ The recording-ready email uses the same lavender background, white card and
 violet call-to-action as the app. `email-ready.html` and `email-empty.html`
 are invented-data captures from `src/email/ready.ts`; their phone pictures
 are `shots/email-ready.png` and `shots/email-empty.png`. The entry title is
-shown in the subject and body, as Copal requested.
+shown in the subject and body.
 
 
 Notebook navigation is Home, Library, People and Tasks. Connections moves to
@@ -130,7 +129,7 @@ Add recordings offers Voice Memos, WhatsApp and Files, with sharing guides.
 App choices return from shortcut setup to the selected source. Files keeps
 the person choice before reading. Remaining trial time is shown; when it
 is used, the notebook remains readable. The launch-post link is hidden
-until Copal supplies it. Shared recordings with already reserved time can
+until the operator supplies it. Shared recordings with already reserved time can
 still finish after the allowance reaches zero.
 
 Voice Memos shows sharing instructions after setup, with a Files fallback.
@@ -144,7 +143,7 @@ Memo recordings stay in the library without a speaker picker, and personal
 tasks can be accepted without creating a contact.
 
 The three recording types use one compact segmented selector, with a short
-explanation beneath the selected choice, as Copal requested.
+explanation beneath the selected choice.
 
 Failure emails use a generic message and one violet Open recording action,
 with no recording title or contents. `email-failed.html` and
@@ -166,7 +165,7 @@ loading, failed, public and result-limit states. Task results open their own
 read-only-or-actionable detail view, including completed tasks. Search and
 task detail each keep one violet action; all data stays notebook-scoped.
 
-Copal’s phone refinements: focused Search with a shorter notice and no subtitle; private headers omit the notebook label. Pending suggestions stay above the summary. Reviewed suggestions follow it, before the waitlist. A floating confirmation acknowledges saved decisions. Fully reviewed recordings move from the Home queue to Recent recordings.
+Phone refinements: focused Search with a shorter notice and no subtitle; private headers omit the notebook label. Pending suggestions stay above the summary. Reviewed suggestions follow it, before the waitlist. A floating confirmation acknowledges saved decisions. Fully reviewed recordings move from the Home queue to Recent recordings.
 
 Home keeps the email-update explanation behind an info button only while processing; it supports hover, keyboard and touch. Remaining time sits in the Your demo card. The recording privacy notice lives on Upload and in Demo terms and privacy. Signup verifies the email first and requires agreement before creating a notebook.
 
@@ -189,7 +188,7 @@ The public card, trial and sign-in share email, code and post-verification terms
 Welcome follows recordings → personal knowledge → assistant access. It uses “never replayed,” describes finding people, ideas and next steps, and puts the 30-minute trial before the waitlist. Try it yourself is the single signup/sign-in entry; the separate Welcome sign-in link is removed.
 
 
-App shelf and Settings follow Copal’s selected prototypes (§21). Files is
+App shelf and Settings follow the approved prototypes (§21). Files is
 first, with “One audio file · up to 10 MB · under 30 minutes” inside that
 card. App sharing has WhatsApp, Messages and Telegram with tappable guidance,
 plus Voice Memos instructions and a Files fallback. Sharing setup returns to
@@ -204,17 +203,17 @@ limited retention. Invitation and public states expose no address or delete
 action. Settings uses the narrow no-violet-main-action exception in §21;
 body type and all target sizes retain U6’s minimums.
 
-Copal’s App shelf refinements use official WhatsApp/Telegram SVG artwork and
+App shelf refinements use official WhatsApp/Telegram SVG artwork and
 Apple’s Messages PNG (approved exception). Sharing help opens in a dismissible
 popup; Send to KAI links back to Connections. Messages keeps sms: and explains
 closing the composer before selecting a conversation. The shortcut checkbox
 persists its confirmation and collapses phone setup, making the assistant
 address the main action. Claude, ChatGPT, Grok and Cursor have separate guidance based on official documentation; actual client connections remain an operator check. Official help links accompany the steps.
 
-Copal approved the compact rows on 28 November: 30 px artwork, Voice Memos
+The operator approved the compact rows on 28 November: 30 px artwork, Voice Memos
 first, WhatsApp and Messages. Telegram leaves the selection; old source links
 retain guidance. Each popup ends with Set up the KAI shortcut for iOS, linking
-to Connections with its source preserved. The sharing heading is his exact copy.
+to Connections with its source preserved. The sharing heading is the approved copy.
 
 
 The final onboarding revision has two phone steps only. New verified entry
@@ -230,7 +229,7 @@ It opens a pending recording's type choice instead of presenting a fresh Files
 upload. The empty state points to this notebook's sharing setup; it never
 searches other notebooks. Returning from another app refreshes pending shares.
 
-Copal's approved Welcome headline keeps Manrope for “Record” and “Forget”,
+The approved Welcome headline keeps Manrope for “Record” and “Forget”,
 with a bold downward arrow and equal spacing. A diagonal violet brush stroke
 crosses out and fades “Forget”; Mogra writes “Act.” to its right. The sequence
 plays once, without delaying either action. Reduced motion shows the finished
@@ -241,9 +240,9 @@ The five Welcome gallery states share this implementation.
 Welcome shows “This demo is for iPhone.” immediately above Try it yourself.
 The shared email entry form and public trial email card repeat it before the
 email field, including direct signup arrivals. Look around remains available
-on every device. Copal removed “KAI, by Kopal” from all app screens, including
-tab/pushed page footers, the browser title and the terms page/dialog bylines;
-the terms date stays.
+on every device. App screens use KAI without a personal byline, including
+the browser title and terms page/dialog. Tab and pushed-page footers omit
+the old byline; the terms date stays.
 
 Welcome uses a 36 px Manrope heading, 55 px Mogra correction and 16 px body
 text. Separate 28/36/40 px gaps divide the explanation, features and actions.

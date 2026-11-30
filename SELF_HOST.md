@@ -2,13 +2,13 @@
 
 Paste this file into your coding agent. It installs the existing KAI code; it does not rebuild the app.
 
-Release status: automated and isolated tests use fake providers. A separate real installation has not yet been confirmed; the operator approved that check after the demo video. Stop and report any unsupported step.
+Release status: automated and isolated tests use fake providers. A separate real installation has not yet been confirmed. Stop and report any unsupported step.
 
 ## Your code, your choice of providers
 
 The supported starting point uses AssemblyAI for transcription and Claude for summaries, people and tasks. Your coding agent can be whichever assistant you prefer; it does not have to be Claude.
 
-Once that setup works, you can ask your coding agent to adapt your own copy of KAI to another model or provider. That is a separate customization of your instance, not a built-in provider switch or a tested KAI integration. The agent should explain the required code and connector changes, costs and tests before you approve them. Verify transcription, speaker labels, quoted suggestions and notebook access before using a custom integration with your recordings. Your provider credentials stay in your own connectors, never in Kopal's demo or the agent chat.
+Once that setup works, you can ask your coding agent to adapt your own copy of KAI to another model or provider. That is a separate customization of your instance, not a built-in provider switch or a tested KAI integration. The agent should explain the required code and connector changes, costs and tests before you approve them. Verify transcription, speaker labels, quoted suggestions and notebook access before using a custom integration with your recordings. Your provider credentials stay in your own connectors, never in the shared demo or the agent chat.
 
 Do not perform that customization as part of this installation unless I explicitly request it as a separate follow-up. The instructions below establish and verify the supported setup first.
 
@@ -18,7 +18,7 @@ Help me run a fresh, private, single-owner KAI on my own Fly.io Sprite. Use the 
 
 ## Boundaries
 
-- Work only in a new checkout of this repository and the specific Sprite and Fly organisation I identify. Never use the shared demo Sprite `kai`, Kopal’s accounts, connectors, mail sender, links or database. Do not open other repositories.
+- Work only in a new checkout of this repository and the specific Sprite and Fly organisation I identify. Never use the shared demo Sprite `kai`, the shared demo’s accounts, connectors, mail sender, links or database. Do not open other repositories.
 - I create accounts, the Sprite, connectors and provider keys, enter payment details, and choose budgets. You never create/delete those resources, make purchases, upgrade plans or change providers. Ask me before deploying to my Sprite or making any real provider call, because usage can cost money. Routine local reading, building and fake-provider tests in the new checkout are allowed.
 - Never ask for or display a key, code, session cookie, private setup/share/MCP link or private email address in chat. Keys go directly into my Fly connectors. I enter my owner email and verification code in KAI. Do not read credential stores, browser cookies, production database rows or `~/kai-links.txt`.
 - Keep the Sprite URL private while I set up. Making it public requires my explicit instruction. Public visibility is needed for the phone shortcut and external assistants; KAI still requires its own owner session or private feature address.
@@ -32,7 +32,7 @@ Read the official pages below and confirm their current conditions with me:
 - Fly’s Free plan includes $5 of usage each month, requires a credit card, and automatically moves to Pay As You Go above the allowance. This is a target for light personal use, not a hard spending cap or a promise that this app is always free. Other resources in my organisation share that allowance. Use one Sprite and SQLite, with no additional database or always-on monitor. Close KAI tabs when finished so polling does not keep it awake. Check my actual usage after setup. [Fly plans and rates](https://fly.io/pricing/)
 - AssemblyAI offers $50 of initial free credits. At the published recorded-audio rate of $0.21/hour, with speaker labels adding $0.02/hour when selected, “roughly 200 hours” is an estimate; eligibility, other usage and future rates change it. It is not a KAI quota or free summaries. [Credits](https://support.assemblyai.com/articles/5370767329-can-i-sign-up-for-free) · [Rates](https://www.assemblyai.com/pricing)
 - Claude API usage is billed through my Claude Console account. I need API access and a budget; a chat subscription alone does not establish the API billing setup. [Claude billing](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)
-- Email sign-in requires my own Resend account, a domain I control with verified sending DNS, an approved From address and a Resend connector. Email and domain costs/limits are separate. Do not reuse Kopal’s domain or sender. [Resend domains](https://resend.com/docs/dashboard/domains/introduction) · [Resend pricing](https://resend.com/pricing)
+- Email sign-in requires my own Resend account, a domain I control with verified sending DNS, an approved From address and a Resend connector. Email and domain costs/limits are separate. Do not reuse the shared demo’s domain or sender. [Resend domains](https://resend.com/docs/dashboard/domains/introduction) · [Resend pricing](https://resend.com/pricing)
 
 The app keeps one file per upload, at most 10 MB and under 30 minutes. It processes one queue. Per notebook per day: ten recordings and thirty readings. Instance-wide: sixty recordings and 150 readings. Email attempts share a 100/day cap; recording notices also cap at ten/notebook and sixty overall. These are request limits, not a dollar guarantee. There is no demo 30-minute subsidy and no automatic 8 December deletion; I own backups and deletion.
 
