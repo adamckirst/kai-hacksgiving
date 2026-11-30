@@ -68,7 +68,7 @@ export function Waitlist({
   )
 }
 
-/** Copal's own page, behind his download link: how many, and the download. */
+/** Private operator page: waitlist count and download, protected by its capability link. */
 export function Operator({ count, error, busy, onDownload }: { count: number | null; error?: string; busy?: boolean; onDownload: () => void }) {
   return (
     <div className="mx-auto min-h-dvh max-w-[560px] px-4 pt-8">

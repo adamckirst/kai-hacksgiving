@@ -2,8 +2,8 @@
 
 These commands are for the existing contest Sprite `kai`. They do not create
 an account, Sprite, connector or key. Personal-instance installation uses the separate [setup guide](../SELF_HOST.md).
-Its real-installation check is deferred until after the video by Copal;
-shared-demo deployment commands below must not be used for a personal instance.
+A separate real installation has not yet been confirmed. Use the personal
+setup scripts for your own Sprite; the commands below target the shared demo.
 
 ## Configuration
 

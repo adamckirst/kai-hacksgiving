@@ -20,7 +20,7 @@ test('the waitlist appears under suggestions only after they are decided',async(
   await page.getByRole('button',{name:/^Accept all/}).click();await expect(page.getByRole('heading',{name:'Would you use something like this?'})).toBeVisible();await assertPhone(page);
 });
 
-test('Copal’s private page shows only the count and one download action at 375 px',async({page,kai})=> {
+test('the operator’s private page shows only the count and one download action at 375 px',async({page,kai})=> {
   await page.goto('/operator');await expect(page.getByText('Open your private download link to see the list.')).toBeVisible();await assertPhone(page);
   await page.evaluate(value=>{history.replaceState(null,'',`/operator#download=${value}`);location.reload();},kai.downloadSecret);
   await expect(page.getByRole('button',{name:'Download addresses',exact:true})).toBeVisible();expect(await page.evaluate(()=>location.hash==='')).toBe(true);

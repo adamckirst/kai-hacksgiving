@@ -1,4 +1,4 @@
-# KAI, by Kopal: PRD for Fly.io Hacksgiving 2026
+# KAI: PRD for Fly.io Hacksgiving 2026
 
 You have recordings you never replay: voice memos, WhatsApp voice notes,
 recorded meetings. KAI gets the value out of them. Share one in, and KAI
@@ -7,7 +7,7 @@ it, each with the quote it heard. You accept, edit or reject. An assistant
 such as Claude can then read what you accepted, over MCP.
 
 This is a one-week build, new from the first commit. Decisions marked
-**(Copal)** are the operator's, from the interview of 2026-11-24. The rest
+**(approved)** are the operator's, from the interview of 2026-11-24. The rest
 are technical decisions, each with its reason.
 
 ## 1 · Goal and success criteria
@@ -15,7 +15,7 @@ are technical decisions, each with its reason.
 **The contest** (fly.io/hacksgiving, read 2026-11-24):
 
 - C1. An agent that runs on a Fly.io Sprite and uses at least one Sprites
-  connector. KAI uses two: Anthropic and AssemblyAI **(Copal)**.
+  connector. KAI uses two: Anthropic and AssemblyAI **(approved)**.
 - C2. Built during Hacksgiving week, 23 to 29 November. Every commit is
   dated in that week.
 - C3. One entry, following Fly.io's terms of service.
@@ -38,7 +38,7 @@ are technical decisions, each with its reason.
 - U2. A 60-second recording shows its first suggestion within 45 seconds
   of being added.
 - U3. A sample transcript shows its first suggestion within 10 seconds of
-  the tap, and all within 30 **(Copal)**.
+  the tap, and all within 30 **(approved)**.
 - U4. One tap decides a suggestion. One tap accepts all.
 - U5. After the Sprite has slept, the first screen answers within 3 seconds.
 
@@ -46,31 +46,31 @@ are technical decisions, each with its reason.
 
 - U6. No sideways scroll. Body text at least 16 px. Non-interactive status
   badges, including overdue/due-soon labels and their counts, may use 14 px
-  (Copal). Tap targets stay at least 44 px.
+  (approved). Tap targets stay at least 44 px.
 - U7. Exactly one filled violet button: the screen's one obvious action.
-  Exception (Copal): private recording pages may omit the main action while
+  Exception (approved): private recording pages may omit the main action while
   loading, waiting, listening or reading before the first suggestion, and
   when ready with no pending suggestions. Keep Accept all when proposals
   exist, Try again on failure and Save and accept while editing.
   Settings uses secondary account actions rather than a filled violet main
-  button; its destructive confirmation uses red (§21, Copal's chosen design).
+  button; its destructive confirmation uses red (§21, the operator's chosen design).
 - U8. Plain words. The screens never say "AI", "LLM", "entity", "extract",
   "prompt" or "token". What the AI does is credited to "KAI".
 
 ## 2 · The demo script (the video, about 90 seconds)
 
 The person is Mara Lindqvist, founder of Loomwork, a made-up company
-selling scheduling software to dental clinics **(Copal: a startup founder)**.
+selling scheduling software to dental clinics **(approved: a startup founder)**.
 She records a voice note after every call and never listens to one again.
 
 1. **0:00** Mara opens KAI on her phone. People shows "Needs you": Dana
    Whitfield, with "1 overdue" in red. KAI already holds her older
    recordings.
 2. **0:10** In WhatsApp she holds the voice note she recorded after today's
-   call with Dana, taps Share, then "Send to KAI" **(Copal)**.
+   call with Dana, taps Share, then "Send to KAI" **(approved)**.
 3. **0:20** KAI says "Listening", then "Reading Dana's page". The words
    appear, then suggestions one by one.
-4. **0:30** The moment we protect **(Copal: "KAI remembers")**. KAI knows
+4. **0:30** The moment we protect **(approved: "KAI remembers")**. KAI knows
    Dana and suggests: mark "Send Dana the pricing" done, quoting "she
    thanked me for the pricing I sent Monday"; a note about her CFO; a to-do
    "Send the security questionnaire by Thursday"; and one Dana owes Mara,
@@ -83,17 +83,17 @@ She records a voice note after every call and never listens to one again.
    To-dos: "Mine" and "Waiting on".
 8. **1:20** In the Claude app she asks "What do I owe Dana this week?".
    Claude answers from KAI, with the quote.
-9. **1:30** End card: "KAI, by Kopal. One Fly.io Sprite. Connectors:
+9. **1:30** End card: "KAI. One Fly.io Sprite. Connectors:
    Anthropic and AssemblyAI. Would you use something like this?"
 
 ## 3 · Scope
 
 **In (must-have):**
 
-- Add recordings: choose up to five audio files at once **(Copal)**. KAI
+- Add recordings: choose up to five audio files at once **(approved)**. KAI
   transcribes each and reads them oldest first.
 - "Send to KAI" from the iPhone's share sheet, so a WhatsApp voice note or
-  a Voice Memos recording goes in without opening KAI **(Copal)**.
+  a Voice Memos recording goes in without opening KAI **(approved)**.
 - A second way in: paste a transcript, or tap one of three sample
   transcripts. It is the base of the build and our fallback if
   transcription fails.
@@ -103,25 +103,25 @@ She records a voice note after every call and never listens to one again.
   off kept promises.
 - People: "Needs you" first, then everyone A to Z.
 - A person's page: open to-dos, notes with quotes, recordings.
-- To-dos: "Mine" and "Waiting on" **(Copal)**; overdue, due soon, later.
-- A read-only MCP endpoint **(Copal: must-have, replaces "Ask KAI")**.
-- A Welcome screen **(Copal)**: what KAI is, the video, and "Try it
+- To-dos: "Mine" and "Waiting on" **(approved)**; overdue, due soon, later.
+- A read-only MCP endpoint **(approved: must-have, replaces "Ask KAI")**.
+- A Welcome screen **(approved)**: what KAI is, the video, and "Try it
   yourself". No code link.
 - A private judge link, which gives the founder's data ready to explore.
-  Everyone else can browse a read-only copy **(Copal)**.
-- A waitlist **(Copal)**: one card, "Would you use something like this?
+  Everyone else can browse a read-only copy **(approved)**.
+- A waitlist **(approved)**: one card, "Would you use something like this?
   Leave your email and I'll write once if it becomes a product", with one
   email field, a quiet "Keep me posted" button and a link to the X post.
   It sits at the foot of Home and under the suggestions once a visitor has
   decided them. The README links to the demo for it.
 
-**No built-in sample recordings (Copal).** A judge sees the data already
+**No built-in sample recordings (approved).** A judge sees the data already
 there and adds their own recording.
 
 **Stretch, in this order:** follow-up drafts with Copy and "Open in mail";
 adding a to-do by hand; dark mode.
 
-**Out:** a recorder, Plaud, any link to kopal.ai, any email sent by the
+**Out:** a recorder, Plaud, any link to an external brand site, any email sent by the
 app, a chat inside the app, "Tell KAI why", sign-up, accounts, spaces,
 sharing, export, notifications, MCP writes, Pinecone, Box, Ollama, other
 languages, sharing in from Android, a separate desktop layout.
@@ -161,10 +161,10 @@ sends anything and never acts outside the app. The assistant only reads.
 **Without asking,** KAI transcribes a recording, gives it a title and a
 two-line summary, keeps its words, and deletes its audio once transcribed.
 
-**The look** is written new, in the spirit of Kopal's design: cards, the
+**The look** is written new, in the spirit of the maintainer's design: cards, the
 Manrope font, violet for KAI and the main action, red for overdue, amber
 for due today or tomorrow. One layout, centred on wide screens. `design/`
-holds every screen in that look, on made-up data **(Copal)**; the app's
+holds every screen in that look, on made-up data **(approved)**; the app's
 screens are built to it in step 13.
 
 ## 5 · Data model
@@ -197,8 +197,8 @@ recording's date is its file's date, and "by Friday" is counted from it.
   on port 8080, where the Sprite's URL routes. The database is one file on
   the Sprite's persistent disk, outside the code folder.
 - **Screens: React, Vite, Tailwind, Headless UI and the Catalyst kit**
-  **(Copal)**. Catalyst gives finished buttons, fields, dialogs and badges,
-  and it is what Copal's design work uses, so his feedback carries over.
+  **(approved)**. Catalyst gives finished buttons, fields, dialogs and badges,
+  and it is what the operator's design work uses, so their feedback carries over.
   Its licence, read on 2026-11-24 from the kit's own `LICENSE.md`, allows a
   free, open-source app whose source is public, and forbids handing the
   components on by themselves. So the stock kit sits in `src/catalyst/`
@@ -239,14 +239,14 @@ recording's date is its file's date, and "by Friday" is counted from it.
   Mara's data, with its own upload and MCP tokens. Without it, a visitor
   sees one shared copy, and every route that writes or calls a provider
   refuses. The waitlist is the one exception.
-- **A judge's own recording is theirs.** On Upload and in the signup terms only, KAI says **(Copal)**:
+- **A judge's own recording is theirs.** On Upload and in the signup terms only, KAI says **(approved)**:
   "Your recording is transcribed by AssemblyAI and read by Claude. It stays
   in your own copy of this demo, which is deleted on 8 December."
 - **The waitlist is fenced.** It takes one well-formed address of at most
   254 characters, 5 tries an hour from one visitor, 2,000 rows in all, and
   ignores a repeat. The addresses stay in the Sprite's database: never in a
   log, a model call, an MCP answer, the repository or an agent's thread.
-  Copal alone downloads them, from a page behind his own secret link.
+  The operator alone downloads them, from a page behind their own secret link.
   Codex reports the count only.
 - **Spend limits in the app:** per workspace per day, 10 recordings and 30
   readings; in total per day, 60 recordings and 150 readings; 20,000
@@ -262,7 +262,7 @@ recording's date is its file's date, and "by Friday" is counted from it.
 
 One step is one pull request. Every step passes `npm run check` (types,
 unit tests, the phone browser test of U6 to U8) and its own checks below.
-"On the Sprite" checks need Copal's steps (§9); if those are not done,
+"On the Sprite" checks need the operator's steps (§9); if those are not done,
 Codex takes the next step that does not need them and comes back.
 
 **Wednesday 25**
@@ -279,7 +279,7 @@ Codex takes the next step that does not need them and comes back.
    connector run from inside the Sprite. *Checks:* `/healthz` on the
    Sprite's address reports the merged commit; the model ping prints the
    model's name; the listening ping transcribes a two-second test tone
-   made in code; the same calls from kosmoslab are refused.
+   made in code; the same calls from the local machine are refused.
 4. **KAI reads.** Paste and sample transcripts, the tool loop, the quote
    and date checks, the limits, the Recording screen. *Checks:* with the
    fake KAI, each sample gives its expected suggestions; a made-up quote is
@@ -292,7 +292,7 @@ Codex takes the next step that does not need them and comes back.
    with the fake transcriber, three files are read oldest first; `.m4a` and
    `.opus` are accepted; the audio file is gone afterwards; a queue stopped
    halfway finishes after a restart; on the Sprite, U2 with a recording
-   Copal makes from `samples/memo-script.md`.
+   the operator makes from `samples/memo-script.md`.
 6. **Decide.** Accept, edit, reject, accept all; People with "Needs you";
    the Person page. *Checks:* accepting writes exactly the expected rows;
    rejecting a person rejects their suggestions; U4.
@@ -308,22 +308,22 @@ Codex takes the next step that does not need them and comes back.
    puts its person first in "Needs you".
 9. **Send to KAI.** `/in/<upload token>` and the Connect screen's steps.
    *Checks:* a posted audio file joins that workspace's queue; a wrong
-   token gets 404; the limits of step 5 hold; Copal shares a WhatsApp voice
-   note from his iPhone and sees its suggestions.
+   token gets 404; the limits of step 5 hold; the operator shares a WhatsApp voice
+   note from their iPhone and sees its suggestions.
 10. **MCP.** The endpoint and "Connect an assistant". *Checks:* a scripted
     MCP client lists the tools and reads Dana's open to-dos; a wrong token
     gets 404; no tool writes.
 
 **Saturday 28**
 
-11. **Waitlist.** The card, the fenced route, Copal's download page.
+11. **Waitlist.** The card, the fenced route, the operator's download page.
     *Checks:* a read-only visitor can leave an address and can change
     nothing else; a malformed address, a sixth try in an hour and row 2,001
     are refused; a repeat adds no row; after a sign-up the address appears
     in no log line, no MCP answer and no workspace's data; the download
     refuses the judge link and any wrong secret; the button is not the
     screen's filled violet one.
-12. **Polish.** Copal's notes from the phone, the video on Welcome and in
+12. **Polish.** the operator's notes from the phone, the video on Welcome and in
     the README. *Checks:* `npm run check`; every criterion in §1 has its status
     listed in the PR body. Final U1–U5 measurements belong to step 13, on the
     deployed build with the finished screens and upload flow.
@@ -354,7 +354,7 @@ is recorded after step 13.
 - Codex fixes every blocker and asks again, with no limit on rounds. At
   "Blockers: 0" Codex merges and deploys.
 
-## 9 · Copal's steps
+## 9 · the operator's steps
 
 **Tuesday 24**
 
@@ -366,7 +366,7 @@ is recorded after step 13.
 
 **Wednesday 25, morning**
 
-- In a kosmoslab terminal: `curl -fsSL https://sprites.dev/install.sh | sh`
+- In a local terminal: `curl -fsSL https://sprites.dev/install.sh | sh`
   (the Sprites tool, once), then `sprite login`, then `sprite create kai`.
 - Fly dashboard, your organisation, Sprites, Connectors, Add connector:
   once for Anthropic and once for AssemblyAI, pasting each key. In each
@@ -374,9 +374,9 @@ is recorded after step 13.
   prefix `kai`.
 - When step 3 is merged, tell Codex "make the Sprite's URL public". Codex
   runs `sprite url update --auth public` and saves the judge link and your
-  download link to `~/kai-links.txt` on kosmoslab, a file only you open.
+  download link to `~/kai-links.txt` on the local machine, a file only you open.
   Neither link is ever written in a thread, the repository or a log.
-- Open a new X account named Kopal **(Copal)** and post nothing yet.
+- Prepare the project's X account **(approved)** and post nothing yet.
 - Each day to Saturday: an hour on the phone, notes into the Codex thread.
 
 **Thursday 26**
@@ -394,15 +394,15 @@ is recorded after step 13.
 
 - Record four more invented voice notes for the video, then the video
   itself: an iPhone screen recording that follows §2. Send the file to
-  kosmoslab; Codex puts it on the Sprite for the Welcome screen.
+  the local machine; Codex puts it on the Sprite for the Welcome screen.
 - Open your download link once, to see that the waitlist reaches you.
 
 **Sunday 29, by 12:00 Pacific**
 
 - Post the video from the new X account, tagging @flydotio, with the code
   link. Give Codex the post's address: the waitlist card links to it.
-- Fill in the form: your name and email, the agent's name ("KAI, by
-  Kopal"), what it does, the connectors (Anthropic, AssemblyAI), the code
+- Fill in the form: your name and email, the agent's name ("KAI"),
+  what it does, the connectors (Anthropic, AssemblyAI), the code
   link, the demo link (the judge link), the post's link.
 
 **Tuesday 8 December**
@@ -413,36 +413,36 @@ is recorded after step 13.
 ## 10 · Rules
 
 - The contest's rules, C1 to C4.
-- New code only. Nothing is copied from kosmos-ai or from Kopal's design
+- New code only. Nothing is copied from kosmos-ai or from the maintainer's design
   reference: that code was written before the week. Libraries are fine.
-  The one kit copied in is stock Catalyst, from Copal's own Tailwind Plus
+  The one kit copied in is stock Catalyst, from the operator's own Tailwind Plus
   download, in `src/catalyst/` only. `LICENSE` says that folder is Tailwind
   Labs' and is not covered by MIT, and the README says the same.
 - Invented data only in everything we make: the repository, the seeded
-  data, the samples, Copal's test recordings, the video. Never a real
+  data, the samples, the operator's test recordings, the video. Never a real
   person, company or conversation. Two exceptions hold real data, on the
   Sprite only: a recording a judge chooses to add to their own copy, and
   the waitlist.
 - The waitlist's addresses are used for one purpose, a single note if this
   becomes a product, and the card says so, with "ask me and I delete it".
 - No key, token or password in a file, a commit, a PR or a log. The judge
-  link's secret lives only on the Sprite and is shown only to Copal.
+  link's secret lives only on the Sprite and is shown only to the operator.
 - KAI never sends, and never acts outside the app.
-- The story is told straight **(Copal)**. The agent is "KAI, by Kopal": a
-  byline in the README, the app's footer, the form and the post, which
-  comes from the new X account named Kopal. The README says once, in
-  Copal's voice: the idea had been brewing in my mind for a while, and
+- The story is told straight **(approved)**. Use "KAI" as the project name
+  in the README, app, submission and launch post, without a personal byline.
+  Preserve the copyright and third-party licence notices. The README says
+  once, in the founder's voice: the idea had been brewing in my mind for a while, and
   Hacksgiving inspired me to build it, from scratch, this week. No text
   calls this the first build of the idea or says there was no earlier
-  work, because neither is true. Beyond the byline and the waitlist card:
-  no pitch and no link to kopal.ai.
-- Public repository, MIT licence for our own code **(Copal)**.
+  work, because neither is true. Do not add external brand pitches or
+  website links.
+- Public repository, MIT licence for our own code **(approved)**.
 
 ## 11 · Risks, and what we cut first
 
 - **The gateway is new to us.** Step 3 proves both connectors on day one.
   If the Anthropic SDK cannot use the gateway's address, KAI calls it over
-  plain HTTPS. If AssemblyAI cannot be reached through it, we ask Copal
+  plain HTTPS. If AssemblyAI cannot be reached through it, we ask the operator
   for the Deepgram connector instead.
 - **The Sprite sleeps about 30 seconds after the last request.** The queue
   lives in the database and picks up again on the next request. A step
@@ -450,7 +450,7 @@ is recorded after step 13.
   "Try again".
 - **Getting a recording out of the iPhone takes steps.** Voice Memos needs
   Share, then "Send to KAI", or "Save to Files" first for several at once.
-  The shortcut is added by hand, once. Copal tries the whole path on
+  The shortcut is added by hand, once. The operator tries the whole path on
   Friday; if it is clumsy, the video shows the file picker instead.
 - **A custom connector in Claude may not accept our address.** Claude Code
   is the fallback for the video's last scene.
@@ -459,9 +459,9 @@ is recorded after step 13.
   deleted on 8 December. The line beside "Add recordings" says so.
 - **The waitlist is a door open to strangers, and real data.** The fence
   in §6 limits both. Whether the one-line notice is enough under privacy
-  law where Copal lives is his to confirm; it is not legal advice.
+  law where the operator lives is their to confirm; it is not legal advice.
 - **A brand-new X account may be limited** in posting video or in reach.
-  Copal opens it on Wednesday, not Sunday. The contest needs only the
+  The operator opens it on Wednesday, not Sunday. The contest needs only the
   post's link.
 - **Free compute is $5 a month by Fly's page.** A Sprite bills only while
   awake, so the week should cost under that.
@@ -477,9 +477,9 @@ a suggestion; then "Waiting on"; then several recordings at once (one at a
 time); then "Send to KAI" (the file picker stays); then MCP. Recordings
 and "KAI remembers" are never cut.
 
-## 12 · Public recording trial (Copal, 26 November)
+## 12 · Public recording trial (approved, 26 November)
 
-Copal asked to “open up the demo with one hour of recording quota for
+The operator asked to “open up the demo with one hour of recording quota for
 anyone who wants to sign up for the wait list” and approved updating the
 PRD for “one 60-minute trial per email, linked to a private notebook,
 while keeping the existing overall daily spending caps.” This replaces
@@ -499,7 +499,7 @@ waitlist/workspace link, and §6's waitlist-only public write exception.
   if transcription fails. Remaining time appears on Home.
 - The waitlist alone links an email to a notebook. Addresses never enter
   model input, MCP results, app logs or notebook APIs. An email alone never
-  reopens a notebook; only its existing browser cookie can. A code sent through Kopal’s Resend account verifies ownership before
+  reopens a notebook; only its existing browser cookie can. A code sent through the maintainer’s Resend account verifies ownership before
   granting any trial credit. Verification email is the only new sending
   exception; KAI still sends no notes, promises or follow-ups. Another email in the same browser
   cannot refill its allowance. Existing waitlist-only signups can claim
@@ -521,10 +521,10 @@ waitlist/workspace link, and §6's waitlist-only public write exception.
   invented data, without calling paid providers.
 
 
-### Trial verification and abuse limits (Copal, 26 November)
+### Trial verification and abuse limits (approved, 26 November)
 
-Copal requested: “We need a verification code sent there. We can do that
-with our Kopal Resend account” and “block different emails in the same IP”
+The operator requested: “We need a verification code sent there. We can do that
+with our Resend account” and “block different emails in the same IP”
 and “limit the free credits to 100 users”. These requirements supersede
 §12's original unverified signup and §3/§10's blanket prohibition on sending
 for verification messages only. No new paid plan is authorised.
@@ -533,7 +533,7 @@ for verification messages only. No new paid plan is authorised.
   trial is granted. Two server-only tables hold expiring challenges and bounded send counters.
   Store only a protected code digest; never log or persist
   the code itself. Bound guesses, resends, sends per IP, and overall sends.
-  Use the existing Kopal Resend account through its Sprite connector; Copal
+  Use the existing Resend account through its Sprite connector; the operator
   alone creates/configures that connector and supplies a verified sender.
 - Grant at most 100 trials in total, atomically, only after verification.
   Enforce one grant per normalized email and per public IP, across browsers
@@ -552,14 +552,14 @@ for verification messages only. No new paid plan is authorised.
 - Checks also cover wrong/expired/reused codes, send failures and throttles,
   concurrency at the 100th grant, one IP with multiple emails, email/IP
   normalization, quota persistence, and verification of existing trials
-  without a refill. Confirm real email receipt and code entry with Copal;
+  without a refill. Confirm real email receipt and code entry with the operator;
   check the Sprite proxy overwrites spoofed IP headers before enabling
   public trials. Until then new claims remain paused.
 
 
-## 13 · Recording-ready email (Copal, 26 November)
+## 13 · Recording-ready email (approved, 26 November)
 
-Copal requested “notifications through email that the upload has been
+The operator requested “notifications through email that the upload has been
 transcribed and summarized” in “a friendly tone as update from Kai”,
 instead of phone notifications. He approved “one friendly email per
 completed recording, sent only to its notebook’s verified address, with
@@ -598,13 +598,13 @@ sends no promises, follow-ups or messages to a person mentioned in a recording.
   in the email; duplicate kicks, retries and restarts do not create another
   logical message; sending failure leaves suggestions intact; all attempt
   limits hold. Check the new queue on the Sprite using a fake mail sender
-  and invented data, without sending to a real address. Copal confirms
-  receipt after uploading his own invented recording.
+  and invented data, without sending to a real address. The operator confirms
+  receipt after uploading their own invented recording.
 
 
-### Completion email presentation (Copal, 26 November)
+### Completion email presentation (approved, 26 November)
 
-Copal confirmed “the email arrived and the link worked”, then requested
+The operator confirmed “the email arrived and the link worked”, then requested
 “a call to action in the same style as the app” and “the title of the entry
 that Kai created on the subject and the body of the email.”
 This permits the recording title in addition to §13’s counts and review
@@ -614,9 +614,9 @@ line breaks from the subject; freeze the title with the counts for retries.
 No transcript, summary text or suggestion text is added.
 
 
-## 14 · Notebook navigation and adding recordings (Copal, 26 November)
+## 14 · Notebook navigation and adding recordings (approved, 26 November)
 
-Copal requested a “notifications tab accessible through a button on the
+The operator requested a “notifications tab accessible through a button on the
 left side of the add recordings”, and the main sections “home, library,
 people, and tasks”, moving Connect out of the main tabs. He confirmed
 “Build it fresh in KAI’s style”; no Kosmos-AI code or design is used.
@@ -639,28 +639,28 @@ people, and tasks”, moving Connect out of the main tabs. He confirmed
   along with the existing 10 MB/five-minute file and daily limits. The hour
   does not increase per-file limits. When exhausted, keep the notebook
   readable and offer “Show KAI some love” only when the launch X post is set.
-  Copal says that post is not published yet and will announce the app to judges.
+  The operator says that post is not published yet and will announce the app to judges.
 - Navigation PR checks: `npm run check`; gallery at 375 px; the four tabs
   and settings route; Library and notifications stay within a notebook;
   read-state and shortcut setup survive reload; public writes remain refused.
 - Upload follow-up PR checks: `npm run check`; gallery at 375 px; three
   upload sources, their guidance and setup routing; non-audio and over-quota
   files are refused; no missing-post link is shown. Phone app launches and
-  sharing need Copal’s iPhone check.
+  sharing need the operator’s iPhone check.
 
 ### After the video and finished demo: own provider keys (superseded by §18)
 
-Copal requested that people eventually “add their own API key from Assembly
+The operator requested that people eventually “add their own API key from Assembly
 AI and the AI model for processing summaries and todos when their quota
 expires”, explicitly “a stretch on the PRD after the video is created and
 the demo is ready.” Do not build, collect or store those keys now. After
-those prerequisites and Copal’s go-ahead, agree a secure credential design
+those prerequisites and the operator’s go-ahead, agree a secure credential design
 and provider rules before implementation. The current one-hour trial and
 connector setup remain in force.
 
-## 15 · Recording types and speaker identity (Copal, 26 November)
+## 15 · Recording types and speaker identity (approved, 26 November)
 
-Copal requested “memo from myself, voice note from someone else, and
+The operator requested “memo from myself, voice note from someone else, and
 multiple speakers” because “Person for this recording” did not explain
 whether it meant the speaker or someone mentioned. He approved updating
 this PRD and enabling AssemblyAI speaker labels only for multiple speakers:
@@ -693,13 +693,13 @@ choice before reading with an explicit recording type.
   confined to the notebook and survive restart; no repeated transcription
   or duration charge after identification; only multiple-speaker provider
   requests enable speaker labels; phone tests walk all three flows.
-- Copal tries an invented recording with two speakers on the deployed
+- The operator tries an invented recording with two speakers on the deployed
   build and confirms labelled passages can be assigned before suggestions.
 
 
-### Recording failure emails (Copal, 26 November)
+### Recording failure emails (approved, 26 November)
 
-Copal reported “I didn't get an email notifying me of the error” and
+The operator reported “I didn't get an email notifying me of the error” and
 approved “Allow failure emails” for one friendly failure email per recording,
 with a link to retry in KAI, no recording details, and the existing limits.
 This supersedes §13's exclusion of failures.
@@ -723,7 +723,7 @@ This supersedes §13's exclusion of failures.
   retry can still notify; stale failure messages are suppressed; shared
   send caps hold; the gallery includes the failure email and Home states.
 
-## 16 · Demo information and signup terms (Copal)
+## 16 · Demo information and signup terms (approved)
 
 - Home shows its email-update explanation behind an info control only while
   a recording is processing. Support tap, keyboard focus and hover. Waiting
@@ -738,11 +738,11 @@ This supersedes §13's exclusion of failures.
   quota; signup cannot grant access without terms agreement; no change to
   existing grants or limits.
 
-### Thirty-minute trial and longer recordings (Copal)
+### Thirty-minute trial and longer recordings (approved)
 
-Copal requested “lower the demo allowance to 30 minutes instead of 60”
+The operator requested “lower the demo allowance to 30 minutes instead of 60”
 and accepting audio “smaller than 30 minutes”, refusing uploads beyond
-remaining time with a friendly email. Asked about file-size changes he
+remaining time with a friendly email. Asked about file-size changes they
 chose “Keep 10 MB; extend duration”. These rules supersede earlier hour
 and five-minute limits; the 10 MB file limit stays.
 
@@ -757,7 +757,7 @@ and five-minute limits; the 10 MB file limit stays.
   their two-minute timeout. Provider duration is still capped by the reservation.
 - A quota-rejected batch queues one friendly email to its verified owner:
   explain remaining time, thank them for their interest and confirm that
-  Kopal will let them know if KAI becomes a product. No recording contents,
+  the KAI team will let them know if KAI becomes a product. No recording contents,
   names or private addresses in the email. Repeated identical submissions
   do not create more messages. Use the same sending caps, retry count and
   idempotency window as other recording emails. Rejected audio is not retained.
@@ -767,9 +767,9 @@ and five-minute limits; the 10 MB file limit stays.
   only; duplicates, restarts and retries preserve mail limits and reservations.
 
 
-## 17 · Single recording imports for the demo (Copal)
+## 17 · Single recording imports for the demo (approved)
 
-Copal requested “let's keep it to single imports now and keep batch uploads
+The operator requested “let's keep it to single imports now and keep batch uploads
 outside the demo”. This supersedes every earlier requirement to select or
 share several files at once, including the batch segment in §2 and the
 batch checks in §7. Batch imports are outside this demo.
@@ -788,9 +788,9 @@ batch checks in §7. Batch imports are outside this demo.
   recordings still complete across restart. Check both routes on the Sprite
   with invented data and fake providers.
 
-## 18 · Email sign-in and your own KAI (Copal, 27 November)
+## 18 · Email sign-in and your own KAI (approved, 27 November)
 
-Copal requested “a login that stays with their email” and suggested testers
+The operator requested “a login that stays with their email” and suggested testers
 “open a Sprite and implement their own Kai instance”. He chose this over
 hosted provider keys: “I think that is better than storing their keys in
 our instance”, then approved the revised email sign-in/self-hosting plan
@@ -817,7 +817,7 @@ restriction and the earlier exclusion of an in-app setup/code link.
 - Keep Sign in in settings for signed-out visitors only; signed-in owners
   see their account and sign-out actions (§21). On Welcome, Try it yourself
   handles both new and returning testers through §20; omit the separate Sign in action
-  **(Copal: “Update the PRD and remove Welcome’s Sign in”)**. Keep Sign out
+  **(approved: “Update the PRD and remove Welcome’s Sign in”)**. Keep Sign out
   for this browser and Sign out everywhere for the notebook. Browser revocation
   does not rotate upload/MCP addresses. Do not silently switch a signed-in browser to a
   different notebook; make the change explicit before verifying it.
@@ -830,8 +830,8 @@ restriction and the earlier exclusion of an in-app setup/code link.
   replies hold; email limits hold; grant exhaustion and a changed network
   do not block existing login; sign-out and revocation work without breaking
   upload/MCP links. Check recovery on the Sprite with invented data and a
-  fake mail sender. Copal confirms real code receipt and reopening his
-  notebook in a second browser without sharing his email or code.
+  fake mail sender. The operator confirms real code receipt and reopening their
+  notebook in a second browser without sharing their email or code.
 
 ### Self-hosted continuation, no tester keys in the demo
 
@@ -845,7 +845,7 @@ restriction and the earlier exclusion of an in-app setup/code link.
   calls still use connectors. Email login on a personal instance requires
   the owner's own Resend sender/domain and connector; state this plainly.
 - Deliver the setup guide as a portable, copy-and-paste coding-agent prompt
-  in a public Markdown file. Copal requested “a prompt with a step by step
+  in a public Markdown file. The operator requested “a prompt with a step by step
   guide” that testers can paste into their coding agent. The prompt walks
   them through creating a Sprite and connecting keys in Fly, then has the
   agent deploy and verify the reviewed KAI code. It is grounded in this
@@ -854,9 +854,9 @@ restriction and the earlier exclusion of an in-app setup/code link.
   or repeated errors, and never asks for credentials in chat. Do not present
   it as an unattended one-click install or have it rebuild KAI from scratch.
   Publish the source in this repository and offer “Copy for your coding
-  agent” and Markdown download through KAI; a kopal.ai-hosted copy is a
+  agent” and Markdown download through KAI; a separately hosted copy is a
   separate publishing step
-  for Copal, not permission to open another repository on this machine.
+  for the operator, not permission to open another repository on this machine.
 - Provide a tested, operator-run setup path and explicit personal-instance
   mode. It starts with one owner's empty notebook and no public trial signup
   or shared-demo waitlist. A private setup capability and verified email
@@ -871,8 +871,8 @@ restriction and the earlier exclusion of an in-app setup/code link.
 - Explain setup and costs before asking readers to create anything. The
   agent only writes/tests setup code and instructions; it creates no Sprite,
   connector, account or key and incurs no new spending. Live checks remain
-  on the existing kai Sprite; a separate installation is Copal/tester's step.
-- Copal requested wording that clearly says people can paste the instructions
+  on the existing kai Sprite; a separate installation is the operator/tester's step.
+- The operator requested wording that clearly says people can paste the instructions
   into their coding agent and set up an instance on Fly's Free plan. State
   the current $5 monthly Fly allowance, credit-card requirement and automatic
   move to paid usage above it. Target light personal use, without promising
@@ -892,8 +892,8 @@ restriction and the earlier exclusion of an in-app setup/code link.
   deployment options and secret-safe instructions checked with fake command
   runners and invented databases; prompt copy/download work at 375 px and
   the prompt matches the tested setup commands and human approval boundaries. Smoke-test setup/recovery in an isolated
-  fixture on the existing Sprite with fake providers. Copal/tester performs
-  the separate real-instance install after the video. Copal explicitly approved
+  fixture on the existing Sprite with fake providers. The operator/tester performs
+  the separate real-instance install after the video. The operator explicitly approved
   deferring it past merge: “just merge it and we can test it out after we finish
   the video”. Mark it not run until confirmed; it is no longer a pre-merge gate.
   Do not claim it passed based on fixtures. Automated checks, isolated Sprite
@@ -905,9 +905,9 @@ loop, merge and deployment. The secret and connector-only rules stay intact;
 AGENTS.md and the review scripts need no change for this plan.
 
 
-## 19 · Quieter email card and compact status labels (Copal)
+## 19 · Quieter email card and compact status labels (approved)
 
-Copal approved “Allow 14 px status badges” and “Update the card flow in the
+The operator approved “Allow 14 px status badges” and “Update the card flow in the
 PRD” after requesting smaller overdue labels and a secondary-looking email
 card with a dashed outline. These rules supersede §3's waitlist-only card
 and U6's former blanket 16 px minimum; all other access and spending rules
@@ -943,9 +943,9 @@ stay unchanged.
   invented data and fake providers; do not use real tester addresses.
 
 
-## 20 · Verify email first, reuse existing agreement (Copal)
+## 20 · Verify email first, reuse existing agreement (approved)
 
-Copal reported that an email already associated with recordings was sent
+The operator reported that an email already associated with recordings was sent
 through trial information and agreement again. He approved “Verify first;
 reuse prior agreement (Recommended)”: verify the email first for everyone,
 then reopen an existing notebook using its prior agreement, and ask for
@@ -995,13 +995,13 @@ The email card also explains both trying KAI and joining the waitlist.
   codes, replay, another browser, duplicate consent and concurrent claims
   fail safely; existing ownership, grant and send limits remain enforced.
   Verify the deployed public flow and isolated existing/new-owner cases on
-  the Sprite with invented data and fake providers. Never ask Copal to share
-  his address, code or recording details when checking the deployed flow.
+  the Sprite with invented data and fake providers. Never ask the operator to share
+  their address, code or recording details when checking the deployed flow.
 
 
-## 21 · App shelf, Settings and account deletion (Copal)
+## 21 · App shelf, Settings and account deletion (approved)
 
-Copal chose “app shelf is much better. let's go with that”, then Settings
+The operator chose “app shelf is much better. let's go with that”, then Settings
 version “1”, with “everywhere not outlined, to differntiate from sign out”.
 He requested Delete my account in red and no “Email verified” label. He
 approved “Update the PRD” for these screens, the owner's account-email
@@ -1010,7 +1010,7 @@ demo ends. These rules supersede §14's source layout and direct gear-to-
 Connections route, and the blanket email-response restrictions in §§12,
 18 and 20 only for the authenticated owner's account response below.
 
-On 28 November Copal approved the compact-row revision: “without telegram”,
+On 28 November the operator approved the compact-row revision: “without telegram”,
 “Start with voice memos”, and “Great. Deploy that”. He then approved
 “Update the PRD to match (Recommended)”. The revised source list and popup
 setup link below replace the earlier three-app shelf.
@@ -1033,7 +1033,7 @@ setup link below replace the earlier three-app shelf.
   Keep the inline Send to KAI setup link too. Guidance works by tap and
   keyboard. Voice Memos gives manual sharing instructions and a Files
   fallback, not the Safari-rejected launch address. WhatsApp keeps its app
-  link; Messages keeps its current composition launch, as Copal chose,
+  link; Messages keeps its current composition launch, as the operator chose,
   with guidance to close the draft and open the intended conversation.
   Do not imply that a browser can inspect installed apps or shortcuts.
 - Make phone-sharing setup available here through Connections. If setup is
@@ -1119,13 +1119,13 @@ new states. Both use the existing review, merge and deployment loop.
   The 100-grant total and existing daily/provider/email caps cannot refill.
 - Verify the deployed layout and isolated deletion/ownership/limit cases on
   the Sprite with invented data and fake providers. Never delete or inspect
-  a real tester's account to prove this check. Copal checks app launches and
-  sharing on his iPhone; list each launch as not run until confirmed.
+  a real tester's account to prove this check. The operator checks app launches and
+  sharing on their iPhone; list each launch as not run until confirmed.
 
 
-## 22 · First recording onboarding (Copal, 28 November)
+## 22 · First recording onboarding (approved, 28 November)
 
-Copal approved the initial design and deployment, then revised it: “there's
+The operator approved the initial design and deployment, then revised it: “there's
 only two steps. One is setting up the shortcut and the other one is sending
 the recording.” He approved updating this section with “1, and give them the
 option to not upload anything but still complete the flow with synthetic
@@ -1141,7 +1141,7 @@ and first-ready dismissal rules, and §14's earlier setup card.
   reloads and browsers. Never infer installation from opening a shortcut link.
   A failed save remains recoverable. Setup can still be opened deliberately
   through sharing help or Settings. Files remains available.
-- Use Copal's updated iCloud shortcut, with its public /upload return already
+- Use the operator's updated iCloud shortcut, with its public /upload return already
   preset. Copy only the notebook's private receiving address. Manual setup
   remains a closed disclosure. Sharing has compact Voice Memos, WhatsApp and
   Messages rows, the approved artwork, launches and instructions. Remove the
@@ -1176,13 +1176,13 @@ and first-ready dismissal rules, and §14's earlier setup card.
   uses no recording quota and requires acceptance; assistant dismissal and
   completion survive restart and stay notebook-scoped. Verify deployed layout
   and isolated cases on the Sprite with invented data and fake providers.
-  Copal confirms installing the updated shortcut and sharing invented audio
+  The operator confirms installing the updated shortcut and sharing invented audio
   on iPhone; mark this operator check not run until confirmed.
 
 
-## 23 · One public entry for judges and testers (Copal, 29 November)
+## 23 · One public entry for judges and testers (approved, 29 November)
 
-Copal requested “yeah just one link is enough, no need for a private judge
+The operator requested “yeah just one link is enough, no need for a private judge
 link” and approved updating the PRD and disabling that entry route while
 preserving existing notebooks and sign-ins with “yes.” This supersedes the
 private invitation requirements in §§1, 3–7, 9 and 12 for the deployed demo.
