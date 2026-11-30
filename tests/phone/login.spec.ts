@@ -34,7 +34,7 @@ for(const mode of ['before','after','resend'] as const)test(`verification recove
  kai.db.prepare('INSERT INTO waitlist(email,created_at,workspace_id,verified_at,terms_version,terms_accepted_at) VALUES (?,?,?,?,?,?)').run(email,'2026-11-27',judge.id,'2026-11-27',TERMS_VERSION,'2026-11-27');
  await page.setExtraHTTPHeaders({'Sprite-Client-IP':'192.0.2.193'});await page.goto('/try');
  await page.getByLabel('Email',{exact:true}).fill(email);await page.getByRole('button',{name:'Send verification code'}).click();
- await expect(page.getByLabel('Verification code')).toBeVisible();await page.getByLabel('Verification code').fill(kai.codes.get(email)!);
+ await expect(page.getByRole('button',{name:'Verify email',exact:true})).toBeEnabled();await page.getByLabel('Verification code').fill(kai.codes.get(email)!);
  await page.route('**/api/entry/verify',async route=>{
   if(committed){const response=await route.fetch();await route.fulfill({response,status:502,contentType:'text/html',body:'<html>Temporary gateway error</html>'});}
   else await route.fulfill({status:502,contentType:'text/html',body:'<html>Temporary gateway error</html>'});

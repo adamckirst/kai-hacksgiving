@@ -85,6 +85,7 @@ for(const entry of ['/try','/login','/home']) test(`${entry} keeps verified sign
  await page.getByLabel('Email',{exact:true}).fill(email);
  await page.getByRole('button',{name:entry==='/home'?'Try it myself':'Send verification code',exact:true}).click();
  await expect(page.getByLabel('Verification code')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Verify email',exact:true})).toBeEnabled();
  await page.getByLabel('Verification code').fill(kai.codes.get(email)!);await page.getByRole('button',{name:'Verify email'}).click();
  const agree=page.getByRole('button',{name:'Agree and open notebook'});
  await expect(agree).toBeDisabled();
